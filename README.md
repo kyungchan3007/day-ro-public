@@ -37,39 +37,127 @@
 - 네이버 길찾기 연동
 - 코스 저장과 카카오톡 공유
 
-## 3. 기술 스택
-
-| 영역 | 기술 |
-| --- | --- |
-| 앱 | Next.js 16 (App Router), React 19, TypeScript 5 |
-| 스타일 | Tailwind CSS v4, CSS Modules, 디자인 토큰 패키지(@dayro/ui) |
-| API | BFF(Route Handler), zod/mini, MSW |
-| 지도, 인터랙션 | Kakao Maps SDK, dnd-kit |
-| 배포 | OpenNext, Cloudflare Workers |
-| 모노레포 | Turborepo, npm workspaces |
-| 검증 | Vitest, Playwright, Storybook |
-| AI 에이전트 | Claude Code, Codex |
-
-### 기술 선택 이유
-
-- **인증 토큰 보관**: 서버 측 쿠키 + BFF 선택 (비교: 브라우저 보관)
-  - 브라우저에 토큰을 보관하면 스크립트를 통한 노출 위험이 있었습니다. 토큰 쿠키는 스크립트에서 접근할 수 없도록 설정했습니다.
-- **요청, 응답 검증**: zod/mini 선택 (비교: zod)
-  - 번들 크기가 작습니다. import 방식에 따라 사용하지 않는 로케일 데이터가 포함되는 비용이 있었습니다.
-- **공용 UI 패키지**: 소스 직접 컴파일 선택 (비교: 사전 빌드)
-  - 별도 빌드 단계 없이 변경 사항이 즉시 반영됩니다. 대신 패키지 변경 시 두 앱이 모두 재빌드되고, 앱 CSS에 공용 패키지 스타일이 함께 포함됩니다.
-- **라우트 묶음 관리**: 소속표(`ui-owners.json`) 선택 (비교: 라우트 폴더 이동)
-  - URL과 라우팅을 변경하지 않기 위해서입니다. 새 기능 폴더를 추가할 때 소속표를 함께 갱신해야 하며, 누락 시 검사에서 실패합니다.
-
-## 4. 아키텍처
+## 3. 아키텍처
 
 <img src="docs/diagrams/architecture.png" alt="Dayro 프론트엔드 아키텍처" width="100%">
 
 - 브라우저는 Next.js 서버(BFF)만 호출하며, BFF가 쿠키에 보관된 인증 토큰으로 API를 대신 호출합니다. 요청과 응답은 zod 계약으로 검증합니다.
 - 화면 코드는 기능 단위 레이어로 구성되며, 레이어 간 import는 상위에서 하위로만 허용됩니다.
-- UI는 사용 범위에 따라 범용 패키지, 앱 공통, 라우트 묶음의 세 층으로 구분됩니다.
 
-## 5. 트러블슈팅
+```text
+app → widgets → features → groups → entities → shared → @dayro/ui
+라우트 · BFF   화면 조합   기능 조각   묶음 UI    도메인 모델  앱 공통   범용 UI · 토큰
+```
+
+## 4. 공통 컴포넌트 설계
+
+공통 UI 를 "얼마나 넓게 쓰이는가"로 세 층으로 나눴습니다. 아래 층일수록 더 많은 곳에서 쓰이고, 위 층의 사정을 모릅니다.
+
+```text
+L3  라우트 묶음 · 기능 조각   groups/course, features/*      장소 카드 · 경로 · 코스 탭, 슬라이스 토큰
+ ↓
+L2  앱 공통                  apps/web/src/shared/ui         앱 셸 · 내비게이션 · 사이드 메뉴 · 시트 래퍼
+ ↓
+L1  범용 패키지              packages/ui (@dayro/ui)        버튼 · 다이얼로그 · 셀렉트 · 토스트 · 시트 · 디자인 토큰
+```
+
+<details>
+<summary><b>층별로 넣는 것과 넣지 않는 것</b></summary>
+
+- **L1 · 범용 패키지 `@dayro/ui`**
+  - 서비스 앱과 운영 대시보드 두 앱이 **같은 모양 · 같은 의미**로 쓰는 요소만 둡니다.
+  - 도메인 용어(코스 · 장소), 앱 화면 틀(640px 앱 컬럼), 앱 코드 import 는 넣지 않습니다.
+  - 동작은 훅으로 분리해 `@dayro/ui/hooks` 로 엽니다: 포커스 트랩이 들어간 모달 · 시트 다이얼로그, 제어/비제어 겸용 상태, hydration 안전한 클라이언트 판별
+  - 빌드 단계 없이 소스를 앱이 직접 컴파일합니다(`transpilePackages`). 수정이 즉시 두 앱에 반영됩니다.
+- **L2 · 앱 공통 `shared/ui`**
+  - 서비스 앱에만 있는 화면 틀입니다: 앱 셸, 내비게이션, 사이드 메뉴, 하단 액션 바, 토스트 위치
+  - 범용 시트는 L1 에 두고, 앱 컬럼 폭만 L2 래퍼가 주입합니다. 앱에서 L1 시트를 직접 쓰면 lint 가 막아 폭 누락을 방지합니다.
+- **L3 · 라우트 묶음 `groups/*` · 기능 조각 `features/*`**
+  - 코스 화면들만 쓰는 장소 카드 · 경로 표시 · 코스 탭은 `groups/course` 한 곳에 모았습니다.
+  - 묶음 밖에서는 `@/groups/course` 루트로만 가져오고, 다른 묶음끼리는 import 하지 않습니다.
+
+</details>
+
+<details>
+<summary><b>디자인 토큰도 같은 3층으로</b></summary>
+
+- 범용 토큰(색 · 글자 크기 · 모서리 · 그림자 · 모션 · 레이어)은 `@dayro/ui/theme.css` 한 곳에서 정의합니다.
+- 앱 · 묶음 · 슬라이스에서만 쓰는 값은 각자의 `tokens.css` 에 두고, 앱 `globals.css` 가 유일한 조립점입니다.
+- 컴포넌트는 의미 토큰만 씁니다(`bg-primary`, `text-label`, `rounded-card`). 원본 색 단계나 Tailwind 기본 크기(`text-sm`, `duration-200`)는 검사에서 실패합니다.
+
+</details>
+
+<details>
+<summary><b>언제 공통으로 올리는가</b></summary>
+
+- **두 곳 이상에서 쓰이면** 가장 낮은 공통 위치로 올립니다.
+  - 도메인 개념이 있는 비 UI 코드 → `entities`
+  - 한 묶음 안에서만 쓰는 표현 → `groups/<묶음>`
+  - 도메인 용어가 없는 앱 공통 → `shared`
+  - 두 앱이 함께 쓰는 것 → `packages/*`
+- 반대로 공통 위치에 있는데 쓰는 곳이 하나뿐이면 **과공유**로 보고 쓰는 쪽으로 내립니다.
+- 모양이 비슷해도 바뀌는 이유가 다르면 합치지 않습니다. 이 판단은 자동 검사가 아니라 리뷰에서 합니다.
+
+</details>
+
+## 5. 코드 관리 방식
+
+규칙을 문서로만 두면 사람이 놓치는 순간 무너지기 때문에, **규칙마다 검사기를 붙이고 커밋 → push → CI 세 단계에서 걸러지게** 했습니다.
+
+<details>
+<summary><b>커밋할 때 (husky + lint-staged)</b></summary>
+
+- **pre-commit**
+  - `develop` · `main` 직접 커밋 금지, 브랜치 이름 규칙(`feat/#123-설명`) 검사
+  - 추가된 줄에서 비밀값(키 · 토큰 · 개인 키 · `.env` 파일) 검사
+  - lint-staged 로 스테이징된 파일만 ESLint, 그리고 UI 경계 · 토큰 검사(ui-guard). 스테이징 안 된 변경은 잠시 숨기고 **실제로 커밋될 내용 기준**으로 검사
+- **commit-msg**: `FE feat: 설명 (#123)` 형식이 아니면 커밋 거부
+- **pre-push**: 앱 코드를 바꿨는데 같은 브랜치에 작업 명세(SDD · tasks)가 없으면 push 거부
+
+</details>
+
+<details>
+<summary><b>경계 검사 (ui-guard)</b></summary>
+
+- import 경로를 실제로 해석해 레이어 방향 · 묶음 경계 · 다른 슬라이스 내부 경로 접근을 검사
+- 기능 폴더마다 소속을 적은 소속표(`ui-owners.json`)와 대조, 소속표에 없는 폴더는 실패
+- `shared` 경로에 도메인 단어가 들어가면 실패
+- 토큰을 정해진 범위 밖에서 쓰거나, 같은 토큰을 두 파일에서 정의하면 실패
+- L1 패키지 class 가 범용 토큰만으로 같은 CSS 를 만드는지 Tailwind 엔진으로 직접 비교
+- 빌드된 CSS 에서 inline style · SVG 가 참조하는 토큰이 지워지지 않았는지 확인
+- 한 폴더에 코드 파일 10개 초과, `src` 바로 아래 `utils` · `components` 같은 평면 폴더 금지
+
+</details>
+
+<details>
+<summary><b>코드 규칙 (ESLint · knip)</b></summary>
+
+- 같은 소속표에서 ESLint 경계 규칙을 생성해 편집기에서 바로 경고
+- 직접 만든 규칙 `no-logic-in-tsx`: tsx 는 화면만 그리고, 상태 · 효과는 훅, 계산은 순수 함수로 분리
+- knip 으로 쓰이지 않는 파일 · export 를 0 으로 유지
+
+</details>
+
+<details>
+<summary><b>머지할 때 (GitHub Actions)</b></summary>
+
+- 변경된 영역만 골라 실행(Turborepo): lint, 타입 검사, 단위 테스트(Vitest), 빌드, Cloudflare Workers 빌드 · 스모크
+- UI 경계 검사와 빌드된 CSS 의 토큰 보존 검사
+- 라우트별 번들 예산: 초기 JS 가 기준보다 늘면 실패
+- 영향 받는 화면만 골라 Playwright e2e 를 나눠 실행
+- PR 마다 changesets 변경 기록 필수, 버전 · 릴리스 노트는 릴리스 워크플로가 생성
+
+</details>
+
+<details>
+<summary><b>문서화 (Storybook)</b></summary>
+
+- 디자인 토큰 목록(Foundations)과 공용 컴포넌트 스토리 52개
+- 접근성 검사 애드온(a11y)과 스토리 기반 컴포넌트 테스트(Vitest 연동)
+
+</details>
+
+## 6. 트러블슈팅
 
 > 증상보다 **원인을 어떻게 좁혔는지**, 여러 선택지 중 **무엇을 감수하고 골랐는지**, **재발을 무엇으로 막았는지**를 중심으로 정리했습니다.
 
@@ -150,17 +238,31 @@
 
 </details>
 
-## 폴더 구조
+## 7. 폴더 구조
 
 ```text
 frontend/apps/web            서비스 앱 (Next.js, BFF)
   src/app                    라우트, BFF Route Handler
   src/widgets                화면 조합
   src/features               기능 단위 모듈, 규칙
-  src/groups                 라우트 묶음 공통 UI, 디자인 값
+  src/groups                 라우트 묶음 공통 UI, 묶음 토큰
   src/entities               도메인 모델
   src/shared                 앱 공통 UI, API 계약, 유틸리티
 frontend/apps/admin          GA4 운영 대시보드 (배포 준비 중)
 frontend/packages/ui         범용 UI, 디자인 토큰 (@dayro/ui)
 frontend/tooling/ui-guard    UI 경계, 토큰 소유권 검사
 ```
+
+## 8. 기술 스택
+
+| 영역 | 기술 |
+| --- | --- |
+| 앱 | Next.js 16 (App Router), React 19, TypeScript 5 |
+| 스타일 | Tailwind CSS v4, CSS Modules, 디자인 토큰 패키지(@dayro/ui) |
+| API | BFF(Route Handler), zod/mini, MSW |
+| 지도, 인터랙션 | Kakao Maps SDK, dnd-kit |
+| 배포 | OpenNext, Cloudflare Workers |
+| 모노레포 | Turborepo, npm workspaces |
+| 검증 | Vitest, Playwright, Storybook 10 |
+| 코드 관리 | husky, lint-staged, ESLint, knip, changesets, ui-guard |
+| AI 에이전트 | Claude Code, Codex |
