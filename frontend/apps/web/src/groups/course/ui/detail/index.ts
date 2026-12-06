@@ -1,0 +1,1 @@
+export { PlaceDetailList } from "./PlaceDetailList";

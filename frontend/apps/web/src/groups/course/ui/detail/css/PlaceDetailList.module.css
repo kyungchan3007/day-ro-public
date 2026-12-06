@@ -1,0 +1,65 @@
+/* divided — 장소 정보 시트 · 미리보기(course-result PlaceInfo 에서 옮김, 값 그대로). */
+.dividedList {
+  display: flex;
+  flex-direction: column;
+}
+
+.dividedRow {
+  border-top: 1px solid var(--color-border);
+  display: grid;
+  font-size: var(--text-control);
+  gap: 0.75rem;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  line-height: 1.45;
+  padding-block: 0.5rem;
+}
+
+.dividedRow dt {
+  color: var(--color-text-tertiary);
+}
+
+.dividedRow dd {
+  color: var(--color-text-strong);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.dividedEmpty {
+  color: var(--color-text-muted) !important;
+}
+
+/* 마우스 미리보기: 글자를 작게. */
+.compact .dividedRow {
+  font-size: var(--text-label);
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  padding-block: 0.375rem;
+}
+
+/* inline — 확정 코스 장소 펼침(course-map CoursePlaceList 에서 옮김, 값 그대로). */
+.inlineList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+}
+
+.inlineRow {
+  display: flex;
+  gap: 8px;
+  font-size: var(--text-meta);
+  color: var(--color-text-secondary, var(--color-neutral-700));
+}
+
+.inlineRow dt {
+  flex-shrink: 0;
+  color: var(--color-neutral-500);
+}
+
+.inlineRow dd {
+  min-width: 0;
+}
+
+/* 값이 없어 대체 문구를 보여주는 줄(예: 영업시간 정보 없음). */
+.inlineEmpty {
+  color: var(--color-neutral-400);
+}

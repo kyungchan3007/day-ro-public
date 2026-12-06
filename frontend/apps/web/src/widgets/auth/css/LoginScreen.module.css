@@ -1,0 +1,27 @@
+.copyBlock {
+  text-align: center;
+}
+
+.introImageWrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.5rem;
+}
+
+.terms {
+  margin-top: 1rem;
+  text-align: center;
+}
+
+.termsLink {
+  transition: color var(--duration-base) ease;
+}
+
+.termsLink:hover {
+  color: var(--color-text-secondary);
+}
+
+.submitForm {
+  margin-top: 1.25rem;
+  width: 100%;
+}

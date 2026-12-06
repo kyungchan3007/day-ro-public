@@ -1,0 +1,43 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding-top: 1.25rem;
+}
+
+.heading {
+  margin-top: 1rem;
+  white-space: pre-line;
+}
+
+.subtitle {
+  color: var(--color-text-muted);
+  font-size: var(--text-control);
+  line-height: 1.5;
+  margin-top: 0.75rem;
+  text-align: center;
+  word-break: keep-all;
+}
+
+.form {
+  margin-top: 2rem;
+  width: 100%;
+}
+
+.skip {
+  align-self: center;
+  color: var(--color-text-muted);
+  font-size: var(--text-control);
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  text-decoration: underline;
+}
+
+.skip:disabled {
+  opacity: 0.5;
+}

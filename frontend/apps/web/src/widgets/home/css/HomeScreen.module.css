@@ -1,0 +1,140 @@
+/*
+ * 벤토 격자. 일반 글자 크기의 세로 화면에서는 스크롤 없이 한 화면에 들어오게 한다(issue #332).
+ * 큰 카드가 남은 높이를 받아 늘고 줄어든다. 글자 확대 · 가로 화면처럼 안 들어가면 main 이 위부터 스크롤된다(QA #13).
+ */
+.screen {
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem 1rem 1rem;
+}
+
+.heading {
+  color: var(--color-text-strong);
+  flex-shrink: 0;
+  font-size: var(--text-hero);
+  font-weight: 800;
+  line-height: 1.25;
+  margin-bottom: 0.75rem;
+  padding-inline: 0.25rem;
+  white-space: pre-line;
+}
+
+/*
+ * 큰 카드가 남은 높이를 전부 받는다. 내용보다 작아지지 않는다(min-height: auto).
+ * 상한을 두면 긴 화면(큰 휴대폰 · 태블릿)에서 아래가 비어 상한을 없앴다(issue #378). 그림은 HomeCards 가 원본 크기에서 멈춘다.
+ */
+.hero {
+  flex: 1 1 0;
+}
+
+.grid {
+  display: grid;
+  flex-shrink: 0;
+  gap: 0.5rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 0.5rem;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+/* 찜한 코스 · 지금은 서울: 기본은 나란히, 긴 화면에서는 세로로 쌓는다(아래 미디어 쿼리). */
+.stackTall {
+  min-width: 0;
+}
+
+@media (min-width: 40rem) {
+  .screen {
+    padding-inline: 1.5rem;
+  }
+}
+
+@media (max-height: 44rem) {
+  .screen {
+    padding-block: 0.5rem;
+  }
+
+  .heading {
+    margin-bottom: 0.5rem;
+  }
+}
+
+/*
+ * 세로로 긴 화면(높이 960px 이상, 태블릿 세로 등, issue #378): 찜한 코스 · 지금은 서울 카드를 세로로 쌓는다.
+ * 휴대폰(최대 932px)은 쌓으면 큰 카드가 너무 작아져서 나란히 둔다.
+ */
+@media (min-height: 60rem) {
+  .stackTall {
+    grid-column: 1 / -1;
+  }
+}
+
+/*
+ * 등장 모션 (2026-12-05, intent home-motion). CSS 만 — SSR 그대로, 스크립트 없음.
+ * 제목 → 큰 카드 → 격자 카드 순서로 한 번 떠오른다. 비회원 `/` 는 홈이 보이는(display) 순간 시작한다.
+ * fill 은 backwards — 끝난 뒤에는 애니메이션이 transform 을 잡고 있지 않아 누름(:active) 전환이 그대로 동작한다.
+ * 제목 · 큰 카드는 LCP 후보라 투명도는 건드리지 않고 위치만 움직인다(처음부터 그려져 LCP 가 늦어지지 않게).
+ */
+@keyframes rise {
+  from {
+    transform: translateY(0.75rem);
+  }
+}
+
+@keyframes riseFade {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+.heading,
+.hero {
+  animation: rise var(--duration-arrive) var(--ease-enter) backwards;
+}
+
+.hero {
+  animation-delay: var(--delay-stagger);
+}
+
+.grid > * {
+  animation: riseFade var(--duration-arrive) var(--ease-enter) backwards;
+  animation-delay: calc(var(--delay-stagger) * (var(--enter-order, 0) + 2));
+}
+
+.grid > :nth-child(2) {
+  --enter-order: 1;
+}
+
+.grid > :nth-child(3) {
+  --enter-order: 2;
+}
+
+.grid > :nth-child(4) {
+  --enter-order: 3;
+}
+
+.grid > :nth-child(n + 5) {
+  --enter-order: 4;
+}
+
+/* 인기 동네: 서버에서 늦게 들어오면 자리 표시 대신 내용이 그 자리에서 서서히 나타난다(위치 이동 없음, 높이 그대로). */
+.grid > .arrive {
+  animation: fadeIn var(--duration-slow) ease-out backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heading,
+  .hero,
+  .grid > *,
+  .grid > .arrive {
+    animation: none;
+  }
+}
