@@ -11,7 +11,7 @@
 ![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS_4-06B6D4?logo=tailwindcss&logoColor=white)
 ![OpenNext Cloudflare Workers](https://img.shields.io/badge/OpenNext_Cloudflare_Workers-F38020?logo=cloudflare&logoColor=white)
 
-**기간** 2026.04 ~ 베타 운영 중 (2026.11 기준, 1.0.0-rc.10)<br>
+**기간** 2026.04 ~ 베타 운영 중 (2026.12 기준, 1.0.0-rc.14)<br>
 **형태** 4인 팀 프로젝트<br>
 **역할** 프론트엔드 (디자인 구현, 화면과 BFF, 성능, 코드 경계 검사 도구)
 
