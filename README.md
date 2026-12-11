@@ -4,7 +4,7 @@
 
 **시간대, 지역, 목적을 입력하면 AI가 데이트 코스를 구성하는 웹 서비스**
 
-[🌐 day-ro.com](https://day-ro.com) · [📷 Instagram @dayro_app](https://www.instagram.com/dayro_app/)
+[🌐 day-ro.com](https://day-ro.com) · [📷 Instagram @dayro_app](https://www.instagram.com/dayro_app/) · [🎨 UX/UI 설계](https://kyungchan3007.github.io/day-ro-public/docs/redesign/)
 
 ![Next.js 16](https://img.shields.io/badge/Next.js_16-000000?logo=nextdotjs&logoColor=white)
 ![React 19 TypeScript](https://img.shields.io/badge/React_19_TypeScript-61DAFB?logo=react&logoColor=black)
@@ -238,170 +238,7 @@ L1  범용 패키지              packages/ui (@dayro/ui)        버튼 · 다�
 
 </details>
 
-## 7. UX/UI 재설계
-
-정적인 화면이 AI가 만든 것처럼 보인다는 문제의식에서 출발해, 색과 모양뿐 아니라 움직임까지 전 화면을 다시 설계했습니다. 화면마다 기존 화면을 그대로 재현한 뒤 변경안과 나란히 비교하며 하나씩 확정했습니다. (2026.12, 화면 시안 · 모션 규칙 확정 · 구현 전)
-
-- [🖼 확정 시안 전체 보기](https://kyungchan3007.github.io/day-ro-public/docs/redesign/) — 22개 화면 기존 vs 변경 한 페이지
-- [🎞 모션 규칙 눌러보기](https://kyungchan3007.github.io/day-ro-public/docs/redesign/motion-system.html) — 등장 · 텍스트 · 숫자 · 고르기 · 단계 이동 · 시트
-- [📱 홈 세로 커버플로우 만져보기](https://kyungchan3007.github.io/day-ro-public/docs/redesign/home-coverflow.html) — 폰 안에서 스크롤
-
-**바꾼 것**
-
-- 강조색: 로고 보라(#7800e9)는 로고에만 두고, 화면은 한 톤 차분한 보라(#6a4bd6)로. 보라는 버튼 · 선택 표시에만 사용
-- 아이콘: 이모지 · 선 아이콘을 작은 3D 아이콘으로. 장소 종류 7가지(식사 · 카페 · 산책 · 야경/바 · 쇼핑 · 전시 · 액티비티)마다 아이콘 하나
-- 홈 동네 피드: 세로 스크롤 커버플로우. 1위가 가운데, 위 5위 · 아래 2위가 옅게 보이며 순위가 고리처럼 이어짐. "이 동네로 코스" 버튼은 가운데 사진에만
-- 코스 결과: 장소 카드를 세로로 세워 이름이 덜 잘리게, 고른 순서를 위쪽 코스 줄에 아이콘으로 표시
-- 상황입력 · 저장 · 찜한 코스: 흰 화면 · 왼쪽 정렬 큰 제목 · 체크포인트 원으로 흐름 통일
-
-**모션 원칙** (확정)
-
-- 홈 커버플로우와 이질감이 없도록 모든 화면이 위아래 한 축 · 같은 젖힘 · 같은 곡선으로 움직임
-- 숫자는 처음 나타날 때 카운트업, 값이 바뀌면 굴림(남은 횟수 · 장소 수 · n/3). 날짜 · 평점처럼 읽어야 하는 값은 고정
-- 고르면 눌림 → 도장처럼 찍히는 선택 표시 → 3D 아이콘이 한 번 뜀. 튕기는 움직임은 고르는 순간에만
-- 기기의 "동작 줄이기" 설정에서는 움직임 없이 끝 상태만 표시
-
-<img src="docs/redesign/screens/00-motion-system.webp" alt="모션 규칙 시안" width="100%">
-
-**화면별 기존 → 변경** (왼쪽 기존, 오른쪽 변경)
-
-**시작**
-<details>
-<summary><b>첫 화면</b></summary>
-
-<img src="docs/redesign/screens/01-start.webp" alt="첫 화면 기존 · 변경 시안" width="100%">
-
-</details>
-<details>
-<summary><b>온보딩</b></summary>
-
-<img src="docs/redesign/screens/02-onboarding.webp" alt="온보딩 기존 · 변경 시안" width="100%">
-
-</details>
-<details>
-<summary><b>로그인</b></summary>
-
-<img src="docs/redesign/screens/03-login.webp" alt="로그인 기존 · 변경 시안" width="100%">
-
-</details>
-<details>
-<summary><b>나이 확인</b></summary>
-
-<img src="docs/redesign/screens/04-age-check.webp" alt="나이 확인 기존 · 변경 시안" width="100%">
-
-</details>
-**홈**
-<details>
-<summary><b>홈 동네 피드 (세로 커버플로우)</b></summary>
-
-<img src="docs/redesign/screens/05-home-coverflow.webp" alt="홈 동네 피드 (세로 커버플로우) 기존 · 변경 시안" width="100%">
-
-</details>
-<details>
-<summary><b>홈 목적 카드</b></summary>
-
-<img src="docs/redesign/screens/06-home.webp" alt="홈 목적 카드 기존 · 변경 시안" width="100%">
-
-</details>
-**코스 만들기**
-<details>
-<summary><b>1단계 시간</b></summary>
-
-<img src="docs/redesign/screens/07-situation-time.webp" alt="1단계 시간 기존 · 변경 시안" width="100%">
-
-</details>
-<details>
-<summary><b>2단계 동네</b></summary>
-
-<img src="docs/redesign/screens/08-situation-region.webp" alt="2단계 동네 기존 · 변경 시안" width="100%">
-
-</details>
-<details>
-<summary><b>3단계 목적</b></summary>
-
-<img src="docs/redesign/screens/09-situation-purpose.webp" alt="3단계 목적 기존 · 변경 시안" width="100%">
-
-</details>
-<details>
-<summary><b>코스 만드는 중</b></summary>
-
-<img src="docs/redesign/screens/10-situation-loading.webp" alt="코스 만드는 중 기존 · 변경 시안" width="100%">
-
-</details>
-<details>
-<summary><b>로딩 모션</b></summary>
-
-<img src="docs/redesign/screens/11-situation-loading-motion.webp" alt="로딩 모션 기존 · 변경 시안" width="100%">
-
-</details>
-**코스**
-<details>
-<summary><b>코스 결과</b></summary>
-
-<img src="docs/redesign/screens/12-course-result.webp" alt="코스 결과 기존 · 변경 시안" width="100%">
-
-</details>
-<details>
-<summary><b>확정 코스 (지도)</b></summary>
-
-<img src="docs/redesign/screens/13-course-map.webp" alt="확정 코스 (지도) 기존 · 변경 시안" width="100%">
-
-</details>
-<details>
-<summary><b>코스 저장 시트</b></summary>
-
-<img src="docs/redesign/screens/14-save-sheet.webp" alt="코스 저장 시트 기존 · 변경 시안" width="100%">
-
-</details>
-**찜한 코스**
-<details>
-<summary><b>찜한 코스 목록</b></summary>
-
-<img src="docs/redesign/screens/15-saved-list.webp" alt="찜한 코스 목록 기존 · 변경 시안" width="100%">
-
-</details>
-<details>
-<summary><b>찜한 코스 상세</b></summary>
-
-<img src="docs/redesign/screens/16-saved-detail.webp" alt="찜한 코스 상세 기존 · 변경 시안" width="100%">
-
-</details>
-<details>
-<summary><b>공유 링크 열기</b></summary>
-
-<img src="docs/redesign/screens/17-share-redirect.webp" alt="공유 링크 열기 기존 · 변경 시안" width="100%">
-
-</details>
-**계정**
-<details>
-<summary><b>마이페이지</b></summary>
-
-<img src="docs/redesign/screens/18-mypage.webp" alt="마이페이지 기존 · 변경 시안" width="100%">
-
-</details>
-<details>
-<summary><b>이용계약 해지 안내</b></summary>
-
-<img src="docs/redesign/screens/19-terminated.webp" alt="이용계약 해지 안내 기존 · 변경 시안" width="100%">
-
-</details>
-**안내**
-<details>
-<summary><b>FAQ · 문의하기</b></summary>
-
-<img src="docs/redesign/screens/20-faq.webp" alt="FAQ · 문의하기 기존 · 변경 시안" width="100%">
-
-</details>
-<details>
-<summary><b>이용약관 · 개인정보 처리방침</b></summary>
-
-<img src="docs/redesign/screens/21-legal.webp" alt="이용약관 · 개인정보 처리방침 기존 · 변경 시안" width="100%">
-
-</details>
-
-> 3D 아이콘: [3dicons](https://3dicons.co) (CC0), 식사 아이콘만 [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (MIT, [라이선스](docs/redesign/LICENSE-fluent-emoji.txt)). 시안의 장소 사진 자리는 회색 자리표시입니다.
-
-## 8. 폴더 구조
+## 7. 폴더 구조
 
 ```text
 frontend/apps/web            서비스 앱 (Next.js, BFF)
@@ -416,7 +253,7 @@ frontend/packages/ui         범용 UI, 디자인 토큰 (@dayro/ui)
 frontend/tooling/ui-guard    UI 경계, 토큰 소유권 검사
 ```
 
-## 9. 기술 스택
+## 8. 기술 스택
 
 | 영역 | 기술 |
 | --- | --- |
