@@ -1,0 +1,21 @@
+/*
+ * 단계 다음 버튼(추천받기 등): 꺼져 있으면 회색, 고르면 보라로 켜짐(모션 규칙 D "버튼이 보라로 켜짐" 240ms).
+ * 만드는 중 "코스 보러 가기"도 같은 회색 → 보라(시안 11 · 28) — widgets/situation 안 두 곳이 이 class 를 쓴다.
+ */
+.gate {
+  transition:
+    background-color var(--duration-stamp) var(--ease-out-soft),
+    color var(--duration-stamp) var(--ease-out-soft);
+}
+
+.gate:disabled {
+  opacity: 1;
+  background: var(--color-neutral-100);
+  color: var(--color-text-disabled);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gate {
+    transition: none;
+  }
+}

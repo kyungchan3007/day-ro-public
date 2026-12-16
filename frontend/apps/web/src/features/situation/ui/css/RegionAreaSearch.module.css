@@ -1,0 +1,186 @@
+/* region-area-search : 동네 검색형 드롭다운 스타일 (features/situation, QA #2 · issue #208). */
+
+.wrap {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 드롭다운이 열려 있으면 칸 테두리를 primary 로 유지(포커스가 패널로 옮겨가도). */
+.fieldOpen {
+  border-color: var(--color-primary);
+}
+
+.chevronButton {
+  display: grid;
+  place-items: center;
+  /* 터치 영역 40px, 칸 높이(48px) 안에서 오른쪽 여백만큼 겹쳐 둔다. */
+  width: 40px;
+  height: 40px;
+  margin-right: -10px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.chevron {
+  transition: transform var(--duration-fast) ease;
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+/*
+ * 드롭다운 패널: 칸 바로 아래 흐름 안에 펼친다(겹쳐 띄우지 않음).
+ * 본문 스크롤 하나로 긴 동네 목록도 볼 수 있고, 하단 고정 CTA 에 가려지지 않는다.
+ * 개편(D-46 시안 09): 맨 위 회색 "인기 동네" 칸 + 순위 칩, 아래 동네 줄(얇은 구분선), 고른 줄 옅은 보라 + 선택 원.
+ */
+.panel {
+  margin-top: 6px;
+  overflow: hidden;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.panelLabel {
+  margin: 12px 14px 6px;
+  font-size: var(--text-meta);
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.popular {
+  padding-bottom: 12px;
+  background: var(--color-surface-subtle);
+}
+
+.popularChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 14px;
+}
+
+.popularChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1.5px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-strong);
+  border-radius: var(--radius-pill);
+  padding: 8px 12px;
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: 1;
+  transition: border-color var(--duration-tap) var(--ease-out-soft);
+}
+
+.popularChip:hover,
+.popularChip:focus-visible {
+  outline: none;
+  border-color: var(--color-primary);
+}
+
+/* 순위 숫자(시안 09 보라 숫자) — 읽기 프로그램은 동네 이름만 */
+.rank {
+  color: var(--color-primary);
+  font-size: var(--text-meta);
+  font-weight: 700;
+}
+
+.empty {
+  margin: 0;
+  padding: 20px 8px;
+  text-align: center;
+  font-size: var(--text-label);
+  line-height: 1.6;
+  color: var(--color-text-muted, var(--color-neutral-600));
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  padding: 0 6px 6px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 10px;
+  border: none;
+  border-bottom: 1px solid var(--color-neutral-100);
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--duration-tap) var(--ease-out-soft);
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.row:hover {
+  background: var(--color-surface-subtle);
+}
+
+.row:focus-visible {
+  outline: none;
+  background: var(--color-primary-surface);
+}
+
+/* 고른 줄: 옅은 보라 바탕 + 보라 이름 + 선택 원 */
+.rowActive {
+  border-bottom-color: transparent;
+  border-radius: var(--radius-base);
+  background: var(--color-primary-surface);
+}
+
+.name {
+  min-width: 0;
+  font-size: var(--text-body);
+  font-weight: 600;
+  color: var(--color-text-strong);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rowActive .name {
+  color: var(--color-primary);
+}
+
+/* 검색어와 일치하는 글자. */
+.match {
+  background: none;
+  color: var(--color-primary);
+}
+
+.rowEnd {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.region {
+  flex-shrink: 0;
+  font-size: var(--text-meta);
+  color: var(--color-neutral-400);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popularChip,
+  .row {
+    transition: none;
+  }
+}

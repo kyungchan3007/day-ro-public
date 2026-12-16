@@ -1,0 +1,20 @@
+/* 시안 12 `.lo-t` · `.lo-d` */
+.swap {
+  width: 100%;
+}
+
+.title {
+  display: block;
+  font-size: var(--text-headline);
+  line-height: 30px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--color-text-strong);
+}
+
+.description {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--text-control);
+  color: var(--color-text-muted);
+}

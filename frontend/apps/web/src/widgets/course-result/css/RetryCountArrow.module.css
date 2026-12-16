@@ -1,0 +1,73 @@
+/*
+ * "남은 n회" 화살표 A 통통(시안 29-02 ③): 톡 튀어나옴 280ms(200ms 뒤, 살짝 커졌다 자리 잡음)
+ * → 오른쪽 콕콕 640ms × 3(480ms 뒤) → 옅어지며 사라짐 240ms(2400ms). transform · opacity 만 움직인다.
+ * 위치: 감싼 "남은 n회"(position: relative) 왼쪽, 세로 가운데. 자리를 차지하지 않아 글자가 밀리지 않는다.
+ */
+.arrow {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 4px);
+  width: 48px;
+  height: 24px;
+  margin-top: -12px;
+  opacity: 0;
+  pointer-events: none;
+  animation:
+    arrow-in var(--duration-cue-pop) var(--ease-bounce) var(--delay-cue-pop) forwards,
+    arrow-nudge var(--duration-cue-nudge) ease-in-out var(--delay-cue-nudge) 3,
+    arrow-out var(--duration-stamp) var(--ease-in-soft) var(--delay-cue-out) forwards;
+}
+
+.arrow svg {
+  display: block;
+  overflow: visible;
+}
+
+@keyframes arrow-in {
+  from {
+    opacity: 0;
+    transform: translateX(-10px) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes arrow-nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  45% {
+    transform: translateX(6px) scaleX(0.92);
+  }
+  70% {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes arrow-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(6px) scale(0.8);
+  }
+}
+
+/* 움직임 줄이기: 움직이지 않고 같은 시간 보였다가 사라진다. */
+@media (prefers-reduced-motion: reduce) {
+  .arrow {
+    opacity: 1;
+    animation: arrow-hide var(--duration-tap) linear var(--delay-cue-out) forwards;
+  }
+}
+
+@keyframes arrow-hide {
+  to {
+    opacity: 0;
+  }
+}

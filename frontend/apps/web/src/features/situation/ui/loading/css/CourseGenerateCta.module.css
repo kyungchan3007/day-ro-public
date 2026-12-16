@@ -1,0 +1,42 @@
+/*
+ * 코스 만드는 중 하단 CTA (시안 11 · 사용자 승인 2026-12-16).
+ * 로딩: 회색 비활성 대신 연보라 "코스 만드는 중" + 스피너. 완성: 공용 보라 버튼("코스 보러 가기").
+ * 공용 Button lg 와 같은 박스(52px · pill · 풀폭)로 두어 자리 · 모양을 바꾸지 않는다.
+ */
+
+.making {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 3.25rem; /* Button lg(h-13) 와 동일 52px */
+  border-radius: var(--radius-pill);
+  font-size: var(--text-body);
+  font-weight: 600;
+  background: var(--color-primary-100);
+  color: var(--color-primary-deep);
+  cursor: default;
+}
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2.5px solid color-mix(in srgb, var(--color-primary) 25%, transparent);
+  border-top-color: var(--color-primary);
+  animation: spin var(--duration-spin) linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}

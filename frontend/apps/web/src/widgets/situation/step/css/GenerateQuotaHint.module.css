@@ -1,0 +1,17 @@
+/* 하단 버튼 바로 위 가운데 한 줄(시안 29-01): 회색 글자 · 숫자만 진한 보라, 비활성(29-03)이면 숫자도 회색. */
+.hint {
+  margin: 0; /* 버튼과 간격은 하단 칸 gap(10px) */
+  text-align: center;
+  font-size: var(--text-control);
+  line-height: 1.4;
+  color: var(--color-text-tertiary);
+}
+
+.count {
+  font-weight: 700;
+  color: var(--color-primary-deep);
+}
+
+.count.blocked {
+  color: var(--color-text-muted);
+}

@@ -1,0 +1,48 @@
+/* 목적 카드 2×2 (시안 10 `.rg-grid` · `.rg-o`) */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.option {
+  position: relative;
+  display: flex;
+  min-height: 112px;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 14px;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-lg); /* 시안 16px → 가장 가까운 토큰 14px */
+  background: var(--color-surface);
+  text-align: left;
+}
+
+.option[aria-checked="true"] {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-focus-ring);
+}
+
+/* 시안 `.i3`: 40px 칸 · 모서리 12px */
+.icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-card);
+}
+
+.dot {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+
+.label {
+  font-size: var(--text-body-lg);
+  font-weight: 700;
+  color: var(--color-text-strong);
+}
+
+.option[aria-checked="true"] .label {
+  color: var(--color-primary);
+}

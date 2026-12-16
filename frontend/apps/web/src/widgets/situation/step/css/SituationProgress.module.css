@@ -1,0 +1,35 @@
+/*
+ * 상황입력 진행 표시 (D-25 모양 그대로: 4px 막대 + 오른쪽 "n/3").
+ * 단계 이동(F): 막대는 앞 단계 자리에서 420ms 감속으로 늘어남 — width 대신 transform(scaleX)만(레이아웃 애니메이션 금지).
+ */
+.track {
+  position: relative;
+  height: 4px;
+  overflow: hidden;
+  background: var(--color-neutral-100);
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+  background: var(--color-primary);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--progress-to));
+}
+
+.fill[data-from] {
+  animation: progressGrow var(--duration-step) var(--ease-out-soft) backwards;
+}
+
+@keyframes progressGrow {
+  from {
+    transform: scaleX(var(--progress-from));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill[data-from] {
+    animation: none;
+  }
+}

@@ -1,0 +1,93 @@
+/*
+ * 단계 이동(F, SDD D-20 · D-52 · 시안 01 모션 규칙 F 값 그대로).
+ * 다음: 지금 내용은 위로 젖혀지며 옅어지고, 다음 내용이 아래에서 젖혀진 채 올라와 펴짐. 이전: 반대로 위에서 내려옴.
+ * transform 420ms 감속 · opacity 300ms, 36px · 16°, 아래 끝을 축으로 젖힘. 헤더 · 하단 버튼은 움직이지 않는다.
+ */
+.stage {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  transform-origin: 50% 100%;
+}
+
+.enterNext {
+  animation:
+    stageFromBelow var(--duration-step) var(--ease-out-soft) backwards,
+    stageFadeIn var(--duration-slow) var(--ease-out-soft) backwards;
+}
+
+.enterPrev {
+  animation:
+    stageFromAbove var(--duration-step) var(--ease-out-soft) backwards,
+    stageFadeIn var(--duration-slow) var(--ease-out-soft) backwards;
+}
+
+/* 앞 내용 복사본(step-ghost.ts): 본문 칸 자리에 겹쳐 띄우고 그 칸 밖은 자른다 */
+.ghostLayer {
+  position: fixed;
+  z-index: var(--z-raised);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ghost {
+  position: absolute;
+  margin: 0;
+  transform-origin: 50% 100%;
+}
+
+.ghostUp {
+  animation:
+    stageToAbove var(--duration-step) var(--ease-out-soft) forwards,
+    stageFadeOut var(--duration-slow) var(--ease-out-soft) forwards;
+}
+
+.ghostDown {
+  animation:
+    stageToBelow var(--duration-step) var(--ease-out-soft) forwards,
+    stageFadeOut var(--duration-slow) var(--ease-out-soft) forwards;
+}
+
+@keyframes stageFromBelow {
+  from {
+    transform: perspective(900px) translateY(36px) rotateX(-16deg);
+  }
+}
+
+@keyframes stageFromAbove {
+  from {
+    transform: perspective(900px) translateY(-36px) rotateX(16deg);
+  }
+}
+
+@keyframes stageToAbove {
+  to {
+    transform: perspective(900px) translateY(-36px) rotateX(16deg);
+  }
+}
+
+@keyframes stageToBelow {
+  to {
+    transform: perspective(900px) translateY(36px) rotateX(-16deg);
+  }
+}
+
+@keyframes stageFadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes stageFadeOut {
+  to {
+    opacity: 0;
+  }
+}
+
+/* D-23 동작 줄이기: 움직임 없이 끝 상태(복사본은 띄우지 않음 — step-ghost.ts) */
+@media (prefers-reduced-motion: reduce) {
+  .enterNext,
+  .enterPrev {
+    animation: none;
+  }
+}

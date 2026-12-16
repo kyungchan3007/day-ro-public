@@ -1,0 +1,15 @@
+/* 3D 아이콘 옅은 회색 칸 (시안 모션 규칙 D 목적 카드 `.i3`): 38px · 모서리 10px(가장 가까운 토큰 --radius-md) · 아이콘 26px */
+.tile {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-subtle);
+}
+
+/* 흰 바탕이 칠해진 아이콘도 회색 칸에 녹게 */
+.tile img {
+  mix-blend-mode: multiply;
+}

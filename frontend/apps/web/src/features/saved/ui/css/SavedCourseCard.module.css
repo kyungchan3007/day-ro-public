@@ -1,0 +1,122 @@
+/*
+ * 찜한 코스 카드 (시안 16 saved-list-or.html `.ss .cd`).
+ * 흰 바탕 · 1.5px 테두리 · 모서리 14 · 안쪽 14 14 12 16. 시안 값 → 토큰: 선 → border · 회색 글자 → text-muted · 휴지통 #9a9a9a → neutral-500
+ */
+.item {
+  position: relative;
+  transform-origin: 50% 0;
+  transition: transform var(--duration-tap) var(--ease-out-soft);
+}
+
+/* 누름 0.97(2026-12-13 사용자 확정) — 휴지통을 누를 땐 줄지 않는다 */
+.item:has(> .card:active) {
+  transform: scale(0.97);
+}
+
+/* 삭제(2026-12-13 사용자 확정 240ms 감속): 지워지는 카드는 옅어지며 접히고, 아래 카드는 그 높이만큼 올라온다 */
+.item[data-removal="collapse"] {
+  opacity: 0;
+  transform: scaleY(0);
+  transition:
+    opacity var(--duration-stamp) var(--ease-out-soft),
+    transform var(--duration-stamp) var(--ease-out-soft);
+  pointer-events: none;
+}
+
+.item[data-removal="shift"] {
+  transform: translateY(calc(var(--collapse-shift) * -1));
+  transition: transform var(--duration-stamp) var(--ease-out-soft);
+}
+
+.card {
+  display: block;
+  padding: 14px 14px 12px 16px;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: inherit;
+}
+
+/* 제목 16/22 700 한 줄 · 오른쪽 휴지통 자리 30 */
+.title {
+  padding-right: 30px;
+  overflow: hidden;
+  font-size: var(--text-body-lg);
+  font-weight: 700;
+  line-height: 22px;
+  color: var(--color-text-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.desc {
+  margin-top: 2px;
+  overflow: hidden;
+  font-size: var(--text-label);
+  color: var(--color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 아래 줄: 위 12 · 점선 위 10 · 사이 10 */
+.foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--color-border);
+}
+
+.meta {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--text-meta);
+  color: var(--color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta strong {
+  font-weight: 700;
+  color: var(--color-text-strong);
+}
+
+.chevron {
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+/* 휴지통: 오른쪽 위 6 · 40px 칸 */
+.delete {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  color: var(--color-neutral-500);
+  transition:
+    background-color var(--duration-tap) var(--ease-out-soft),
+    color var(--duration-tap) var(--ease-out-soft);
+}
+
+.delete:hover,
+.delete:focus-visible {
+  background: var(--color-surface-subtle);
+  color: var(--color-danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item,
+  .item[data-removal] {
+    transition: none;
+  }
+
+  .item:has(> .card:active) {
+    transform: none;
+  }
+}

@@ -1,0 +1,13 @@
+/* 오늘 코스 만들기 끝 시트 본문(시안 29-02): 가운데 한 줄 · 회색 글자, 남은 횟수 숫자만 진한 보라. */
+.body {
+  margin: 0 0 20px;
+  text-align: center;
+  font-size: var(--text-control);
+  line-height: 1.6;
+  color: var(--color-text-tertiary);
+}
+
+.count {
+  font-weight: 700;
+  color: var(--color-primary-deep);
+}

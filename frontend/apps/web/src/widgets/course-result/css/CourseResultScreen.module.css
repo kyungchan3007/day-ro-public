@@ -1,0 +1,140 @@
+.screen {
+  min-height: 0;
+}
+
+/* 시안 13 머리 줄: 왼쪽 안내 + 제목, 오른쪽 위 버튼 묶음, 사이 8px. */
+.headerRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+/* 시안 13 제목: 22px · 줄 30px · 자간 -0.03em · 단어 단위 줄바꿈. */
+.headerTitle {
+  margin-top: 0.125rem;
+  font-size: var(--text-headline);
+  line-height: 1.875rem;
+  letter-spacing: -0.03em;
+  word-break: keep-all; /* 시안 13: "탭해서 방문 순서를 / 정해보세요" — 단어 중간에서 끊지 않음 */
+}
+
+/* 시안 29 ③ · 13: 버튼 아래 오른쪽 "남은 n회", 사이 12px(화살표 높이 20px가 버튼에 붙지 않게). */
+.rerollWrap {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+/* 남은 횟수(시안 13): 12px 회색 글자, 숫자만 굵은 먹색. 버튼처럼 보이지 않게 배경 없음 (QA #10, issue #206). */
+.retryCount {
+  font-size: var(--text-meta);
+  color: var(--color-text-muted);
+}
+
+.retryCountNumber {
+  font-weight: 700;
+  color: var(--color-text-strong);
+}
+
+/* 화살표가 가리키는 동안 "남은 n회" 바탕이 옅게 3번 깜빡(600ms, 440ms 뒤 — 시안 29 ③). 화살표는 이 칸 기준으로 놓인다.
+ * 바탕은 글자 앞(문서 순서)에 둔 칸이고, 글자 칸(retryCountLabel)도 position 을 줘 바탕 위에 그린다. */
+.retryCountCue {
+  position: relative;
+}
+
+.retryCountGlow {
+  position: absolute;
+  inset: -3px -6px;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-surface);
+  opacity: 0;
+  animation: retry-count-glow var(--duration-cue-glow) ease-in-out var(--delay-cue-glow) 3;
+}
+
+.retryCountLabel {
+  position: relative;
+}
+
+@keyframes retry-count-glow {
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .retryCountGlow {
+    animation: none;
+  }
+}
+
+/* 시안 13: 머리 아래 14px 순서 줄 · 그 아래 12px 카드 2열 · 사이 8px */
+.orderStrip {
+  margin-top: 14px;
+}
+
+.cardGrid {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 8px;
+  padding-bottom: 0.25rem;
+}
+
+/* 마우스 미리보기(issue #365): 카드 칸 안에서 아래로 겹쳐 띄운다. 마우스를 미리보기로 옮겨도 칸을 벗어나지 않아 유지된다. */
+.cardCell {
+  position: relative;
+}
+
+/*
+ * 미리보기를 띄운 칸만 위 층으로(issue #551). 등장 모션(.reveal, animation both)이 끝나도 칸마다 transform 이 남아
+ * 칸이 각자 쌓임 층이 된다 → 미리보기 z-index 는 자기 칸 안에서만 통해 뒤에 오는 아래 줄 칸이 미리보기를 덮었다.
+ */
+.cardCell:has(.preview) {
+  z-index: var(--z-raised);
+}
+
+.preview {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-popover);
+  left: 0;
+  padding: 0.75rem;
+  position: absolute;
+  top: calc(100% + 0.375rem);
+  width: min(17rem, 85vw);
+  z-index: var(--z-raised);
+}
+
+/* 카드와 미리보기 사이 틈을 투명하게 이어, 마우스가 틈을 지나도 닫히지 않게 한다. */
+.preview::before {
+  content: "";
+  /* 위치 기준은 테두리 안쪽이라 테두리 두께(1px)만큼 더 올린다. */
+  height: calc(0.375rem + 1px);
+  left: 0;
+  position: absolute;
+  right: 0;
+  top: calc(-0.375rem - 1px);
+}
+
+.previewEnd {
+  left: auto;
+  right: 0;
+}
+
+.previewTitle {
+  color: var(--color-text-strong);
+  font-size: var(--text-control);
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+@media (hover: none) {
+  .preview {
+    display: none;
+  }
+}

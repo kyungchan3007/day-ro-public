@@ -1,0 +1,37 @@
+/*
+ * 네트워크 끊김 띠 (시안 30 · issue #544).
+ * 36px · 미색 · (아래 선은 헤더 border-b 가 맡음) · 가운데 와이파이 끔 16 + 13px 600 진한 회색 · 사이 8.
+ * 펼침 · 접힘: 높이 0 ↔ 36(grid 0fr ↔ 1fr), 240ms 감속(찜 카드 접힘과 같음).
+ */
+.wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--duration-stamp) var(--ease-out-soft);
+}
+
+.wrap[data-offline="true"] {
+  grid-template-rows: 1fr;
+}
+
+.clip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  background: var(--color-surface-subtle);
+  font-size: var(--text-label);
+  font-weight: 600;
+  color: var(--color-neutral-700);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wrap {
+    transition: none;
+  }
+}

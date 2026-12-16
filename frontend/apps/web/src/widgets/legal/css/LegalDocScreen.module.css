@@ -1,0 +1,90 @@
+.content {
+  /* 한글이 글자 단위로 끊기지 않게 단어 단위로 줄바꿈한다(표 좁은 칸 포함). */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding-block: 1.5rem;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.notice {
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-subtle);
+  padding: 0.5rem 0.75rem;
+}
+
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+/* 부칙: 본문과 구분선으로 나눈다. */
+.appendix {
+  border-top: 1px solid var(--color-border);
+  padding-top: 1.25rem;
+}
+
+/* ① ② 조항: 둘째 줄부터 번호 폭만큼 들여 쓴다. */
+.clause {
+  padding-left: 1.4em;
+  text-indent: -1.4em;
+}
+
+.ordered,
+.bullets {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-left: 1.4em;
+}
+
+.ordered {
+  list-style: decimal;
+}
+
+.bullets {
+  list-style: disc;
+}
+
+.tableWrap {
+  overflow-x: auto;
+  border-radius: var(--radius-sm);
+}
+
+.tableWrap:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.table {
+  width: 100%;
+  min-width: 32rem;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  border: 1px solid var(--color-border);
+  padding: 0.5rem 0.625rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.table th {
+  background: var(--color-surface-subtle);
+  white-space: nowrap;
+}

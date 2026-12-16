@@ -1,0 +1,113 @@
+/*
+ * 지도 장소 핀 — 보라 번호 동그라미 (SDD D-76, 2026-12-12 사용자 B안).
+ * 만드는 중(React) · 확정 코스 · 찜한 코스 상세(카카오 오버레이 HTML 문자열)가 같은 클래스를 쓴다 → 모양 owner 는 이 파일 하나.
+ * .pin 은 크기 0 인 기준점 = 장소 점. 동그라미 가운데가 이 점에 오고, 선은 이 점끼리 잇는다.
+ */
+.pin {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+/* 24px 보라 원 · 흰 숫자 · 흰 테두리 + 그림자. 첫 장소는 흰 바탕 · 보라 글자(14 · 17 목록 번호 원과 같음) */
+.dot {
+  position: absolute;
+  left: -12px;
+  top: -12px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--color-primary);
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  overflow: hidden; /* 번호 굴림이 원 밖으로 안 보이게 */
+  color: var(--color-on-primary);
+  box-shadow:
+    0 0 0 2px var(--color-surface),
+    var(--shadow-pin);
+  transition:
+    background-color var(--duration-stamp) var(--ease-out-soft),
+    color var(--duration-stamp) var(--ease-out-soft);
+}
+
+.dot[data-first="true"] {
+  background: var(--color-surface);
+  color: var(--color-primary);
+}
+
+.number {
+  font-size: var(--text-meta);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * 꽂힘(시안 28 모션 그대로): 동그라미가 22px 위에서 떨어짐(240ms 튕김) → 200ms 뒤 숫자 도장(0 → 1.18 → 1, 240ms 튕김).
+ * 시작 시각은 --pin-delay. 시작 전엔 안 보이게(backwards).
+ */
+.drop .dot {
+  animation: pinDrop var(--duration-stamp) var(--ease-bounce) backwards;
+  animation-delay: var(--pin-delay); /* MapPin 이 drop 이면 늘 넣는다(기본 0ms) */
+}
+
+.drop .number {
+  animation: numberStamp var(--duration-stamp) var(--ease-bounce) backwards;
+  animation-delay: calc(var(--pin-delay) + var(--duration-base)); /* 떨어진 뒤 200ms */
+}
+
+@keyframes pinDrop {
+  from {
+    opacity: 0;
+    transform: translateY(-22px);
+  }
+}
+
+@keyframes numberStamp {
+  0% {
+    transform: scale(0);
+  }
+  60% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* 순서를 바꾸면 핀은 자리에 두고 번호만 굴러 바뀜(시안 28): 커지면 아래서 위로, 작아지면 위에서 아래로 240ms 감속 */
+.number.rollUp {
+  animation: numberUp var(--duration-stamp) var(--ease-out-soft) both;
+}
+
+.number.rollDown {
+  animation: numberDown var(--duration-stamp) var(--ease-out-soft) both;
+}
+
+@keyframes numberUp {
+  from {
+    transform: translateY(105%);
+  }
+}
+
+@keyframes numberDown {
+  from {
+    transform: translateY(-105%);
+  }
+}
+
+/* D-23 동작 줄이기: 끝 상태만 */
+@media (prefers-reduced-motion: reduce) {
+  .drop .dot,
+  .drop .number,
+  .number.rollUp,
+  .number.rollDown {
+    animation: none;
+  }
+
+  .dot {
+    transition: none;
+  }
+}

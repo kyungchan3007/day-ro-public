@@ -1,0 +1,8 @@
+/*
+ * 기본 글꼴 Pretendard (web · admin 공용, OFL-1.1).
+ * 동적 서브셋 — 한글 전체(약 2MB)를 한 번에 받지 않고, 화면에 쓰인 글자가 든 조각(woff2)만 받는다.
+ * 파일은 앱 번들로 같이 배포한다(CSP font-src 'self' — 외부 CDN 금지). 글꼴 이름은 theme.css --font-sans.
+ * 앱 루트 레이아웃에서 한 번만 import 한다: import "@dayro/ui/font.css";
+ * 라이선스 고지: 빌드 CSS 압축이 주석(/*! 포함)을 지워 여기 적어도 배포물에 남지 않는다 — 고지 위치는 별도 결정(tasks 참고).
+ */
+@import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";

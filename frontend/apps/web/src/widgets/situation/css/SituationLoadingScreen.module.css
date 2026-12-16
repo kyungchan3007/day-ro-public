@@ -1,0 +1,53 @@
+/* 시안 12 `.lo-in`: 위 60px(그림이 지도 칸 위로 30px 걸침) */
+.content {
+  padding-top: calc(env(safe-area-inset-top) + 3.75rem);
+}
+
+/* 시안 12 `.lo-t` 위 30px · 양옆 4px */
+.status {
+  margin: 30px 4px 0;
+}
+
+.chips {
+  margin: 12px 4px 0;
+}
+
+.quiz {
+  margin-top: 18px;
+}
+
+/* 생성 중 나가기. 버튼보다 낮은 위계, 누르는 칸 44px. 자리 · 크기 그대로, hover 만 추가(사용자 승인 2026-12-16). */
+.exit {
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  margin-top: 8px;
+  font-size: var(--text-control);
+  color: var(--color-text-muted);
+  transition: color var(--duration-tap) var(--ease-press);
+}
+
+/* hover: 글자만 진해지고 밑줄 — 위치 · 크기는 안 바뀜. 마우스 기기만(휴대폰은 누른 뒤 밑줄이 남지 않게, issue #555) */
+@media (hover: hover) {
+  .exit:hover {
+    color: var(--color-text-strong);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1.5px;
+  }
+}
+
+.exit:active {
+  color: var(--color-primary-deep);
+}
+
+.exit:focus-visible {
+  outline: 2px solid var(--color-primary-400);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exit {
+    transition: none;
+  }
+}

@@ -1,0 +1,26 @@
+.shell {
+  align-items: center;
+  background: var(--color-frame);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+}
+
+/* 화면 위 왼쪽 뒤로 버튼(issue #528 D-75). 카드 가운데 정렬과 상관없이 붙어 있다. */
+.back {
+  left: 0.25rem;
+  position: absolute;
+  top: 0.25rem;
+}
+
+.logoWrap {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 1.25rem;
+}
+
+.card {
+  width: 100%;
+}

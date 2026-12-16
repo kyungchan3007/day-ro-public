@@ -1,0 +1,366 @@
+/*
+ * 2026-12 디자인 개편 모션 조각 (SDD D-13~D-23).
+ * - 위아래 한 축만, transform · opacity 만 움직인다(레이아웃 속성 애니메이션 금지)
+ * - 튕김 곡선(--ease-bounce)은 고른 순간(도장 · 아이콘 뜀)에만
+ * - prefers-reduced-motion: 움직임 없이 끝 상태 (파일 맨 아래)
+ */
+
+/* ── D-15 젖힘 등장: 직계 자식이 -14° 젖혀진 채 18px 아래에서 펴지며 하나씩 ───────── */
+.reveal {
+  perspective: 800px;
+}
+
+.reveal > * {
+  transform-origin: 50% 100%;
+  animation: tiltIn var(--duration-step) var(--ease-out-soft) both;
+}
+
+/* 하나씩 70ms. 화면 전체 0.9초 안(D-15) → 열 번째 이후는 같은 지연으로 묶는다. */
+.reveal > :nth-child(2) { animation-delay: calc(var(--delay-cascade) * 1); }
+.reveal > :nth-child(3) { animation-delay: calc(var(--delay-cascade) * 2); }
+.reveal > :nth-child(4) { animation-delay: calc(var(--delay-cascade) * 3); }
+.reveal > :nth-child(5) { animation-delay: calc(var(--delay-cascade) * 4); }
+.reveal > :nth-child(6) { animation-delay: calc(var(--delay-cascade) * 5); }
+.reveal > :nth-child(7) { animation-delay: calc(var(--delay-cascade) * 6); }
+.reveal > :nth-child(n + 8) { animation-delay: calc(var(--delay-cascade) * 7); }
+
+@keyframes tiltIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) rotateX(-14deg); /* D-15: 18px 아래 · -14° 젖힘 */
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 스크롤 진입 때 펴짐(D-43). 지원하면 화면에 들어오는 구간에 묶고, 둘째부터 조금씩 늦게 시작한다. */
+@supports (animation-timeline: view()) {
+  /* .reveal 의 nth-child 지연보다 세게(.reveal.revealScroll + :nth-child) */
+  .reveal.revealScroll > :nth-child(n) {
+    animation-delay: unset;
+    animation-duration: auto;
+    animation-timeline: view();
+    animation-range: entry 0% entry 100%;
+  }
+
+  .reveal.revealScroll > :nth-child(2n) {
+    animation-range: entry 20% entry 100%;
+  }
+}
+
+/* ── D-16 큰 제목 줄 가림 등장 · 부제 옅게 ─────────────────────────────── */
+.lineMask {
+  display: block;
+  overflow: hidden;
+}
+
+.lineMask > .lineInner {
+  display: block;
+  animation: lineUp var(--duration-step) var(--ease-out-soft) both;
+  animation-delay: calc(var(--delay-cascade) * var(--line-order, 0)); /* 줄마다 70ms */
+}
+
+/* 스크롤 진입 때 올라옴(홈 "어떤 만남인가요?"). 지원하면 줄 틀이 화면에 들어오는 구간에 묶는다 — 목적 카드(revealScroll)와 같은 방식. */
+@supports (animation-timeline: view()) {
+  .lineMask.lineScroll {
+    view-timeline: --line-reveal block;
+  }
+
+  .lineMask.lineScroll > .lineInner {
+    animation-delay: unset;
+    animation-duration: auto;
+    animation-timeline: --line-reveal;
+    animation-range: entry 0% entry 100%;
+  }
+}
+
+@keyframes lineUp {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* 자식이 하나씩 옅게 등장(70ms 간격) — 모션 규칙 H "온보딩 2장 칩: 하나씩 옅게".
+   비활성 칸(inert, 예: 캐러셀의 지금 아닌 장) 안에서는 멈춰 있다가, 보이게 되면 그때 다시 시작한다. */
+/* 시작 순서는 --motion-order(70ms 단위, 기본 0) — 앞 요소 뒤에 이어 나올 때(첫 화면 칩: 부제 뒤). */
+.fadeCascade > * {
+  animation: fade var(--duration-step) var(--ease-out-soft) both;
+  animation-delay: calc(var(--delay-cascade) * var(--motion-order, 0));
+}
+.fadeCascade > :nth-child(2) { animation-delay: calc(var(--delay-cascade) * (var(--motion-order, 0) + 1)); }
+.fadeCascade > :nth-child(3) { animation-delay: calc(var(--delay-cascade) * (var(--motion-order, 0) + 2)); }
+.fadeCascade > :nth-child(4) { animation-delay: calc(var(--delay-cascade) * (var(--motion-order, 0) + 3)); }
+.fadeCascade > :nth-child(5) { animation-delay: calc(var(--delay-cascade) * (var(--motion-order, 0) + 4)); }
+.fadeCascade > :nth-child(6) { animation-delay: calc(var(--delay-cascade) * (var(--motion-order, 0) + 5)); }
+
+[inert] .fadeCascade > * {
+  animation: none;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ── A 화면 등장 · B 부제: 6px 아래에서 옅게 → 진하게, 그림은 12px 아래에서 한 번 떠오름 ─────────
+   순서는 --motion-order(70ms 단위, motionOrder()). 끝난 뒤엔 원래 스타일로 돌아가게(backwards) —
+   버튼 누름 · 호버의 opacity · transform 을 애니메이션 끝 값이 덮지 않게. */
+.softIn {
+  animation: softUp var(--duration-step) var(--ease-out-soft) backwards;
+  animation-delay: calc(var(--delay-cascade) * var(--motion-order, 0));
+}
+
+.floatIn {
+  animation: floatUp var(--duration-step) var(--ease-out-soft) backwards;
+  animation-delay: calc(var(--delay-cascade) * var(--motion-order, 0));
+}
+
+@keyframes softUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes floatUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── D-16 강조 단어 보라 채움(600ms): 왼쪽부터 글자색이 보라로 ─────────────── */
+.fill {
+  background-image: linear-gradient(
+    90deg,
+    var(--color-primary) 0 50%,
+    currentColor 50% 100%
+  );
+  background-size: 200% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: fillText var(--duration-fill) var(--ease-out-soft) forwards;
+  animation-delay: var(--duration-step);
+}
+
+@keyframes fillText {
+  to {
+    background-position: 0 0;
+  }
+}
+
+/* ── D-17 숫자 굴림: 바뀐 값이 아래에서 올라온다 ──────────────────────────── */
+.number {
+  display: inline-flex;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+  vertical-align: bottom;
+}
+
+.numberRoll {
+  display: inline-block;
+  animation: lineUp var(--duration-stamp) var(--ease-out-soft) both;
+}
+
+/* 줄어든 숫자는 위에서 내려온다(모션 규칙 C "늘면 위로 · 줄면 아래로") */
+.numberRollDown {
+  display: inline-block;
+  animation: lineDown var(--duration-stamp) var(--ease-out-soft) both;
+}
+
+@keyframes lineDown {
+  from {
+    transform: translateY(-105%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* ── D-18 고르기: 눌림 0.97 → 선택 원 도장(튕김 240ms) → 3D 아이콘 한 번 뜀 ─────── */
+.pressable {
+  /* 호버 색 · 테두리 · 그림자도 같은 빠름(140ms)으로 — 호버를 쓰는 곳이 transition 을 따로 겹쳐 쓰지 않게 (2026-12-12) */
+  transition:
+    transform var(--duration-tap) var(--ease-out-soft),
+    background-color var(--duration-tap) var(--ease-out-soft),
+    border-color var(--duration-tap) var(--ease-out-soft),
+    box-shadow var(--duration-tap) var(--ease-out-soft),
+    color var(--duration-tap) var(--ease-out-soft);
+}
+
+.pressable:active {
+  transform: scale(0.97); /* D-18 눌림 */
+}
+
+.stamp {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--color-border-strong);
+  background: var(--color-surface);
+  color: transparent;
+}
+
+.stamp[data-checked="true"] {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  animation: stampIn var(--duration-stamp) var(--ease-bounce) both;
+}
+
+/* 체크박스 한 줄(@dayro/ui Choice: label > input.peer + 표시)에 붙이면 체크되는 순간 표시가 도장처럼 찍힌다(가입 약관 동의, #528).
+   시안 모션 규칙 D 값 그대로: 0 → 1.18 → 1, 240ms 튕김. */
+.choiceStamp > input:checked + span {
+  animation: stampPop var(--duration-stamp) var(--ease-bounce) both;
+}
+
+@keyframes stampPop {
+  0% {
+    transform: scale(0);
+  }
+  60% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes stampIn {
+  from {
+    transform: scale(0.4);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* 고른 칸 안의 3D 아이콘이 한 번 살짝 뛰며 기울었다 제자리(모션 규칙 D · 시안 bump: 460ms 튕김 곡선).
+   고른 칸에 aria-pressed · aria-checked · aria-selected · data-selected 중 하나. */
+:is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], [data-selected="true"]) .hop {
+  animation: hop var(--duration-hop) var(--ease-bounce);
+}
+
+@keyframes hop {
+  0%,
+  100% {
+    transform: none;
+  }
+  35% {
+    transform: translateY(-5px) rotate(-6deg) scale(1.06);
+  }
+}
+
+/* ── 선택 원 점 (모션 규칙 D `.mk`): 고리 안 보라 점이 도장처럼(0 → 1.18 → 1, 240ms 튕김), 빠질 땐 160ms 가속으로 작아짐 ──
+   동네 목록 · 목적 카드(하나만 고르는 것). 고른 상태는 감싼 칸의 aria-checked 로 전한다. */
+.dot {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--color-border-strong);
+  background: var(--color-surface);
+  transition: border-color var(--duration-tap) var(--ease-out-soft);
+}
+
+.dot::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  transform: scale(0);
+  transition: transform var(--duration-release) var(--ease-in-soft);
+}
+
+.dot[data-checked="true"] {
+  border-color: var(--color-primary);
+}
+
+.dot[data-checked="true"]::after {
+  transform: none;
+  animation: stampPop var(--duration-stamp) var(--ease-bounce);
+}
+
+/* ── 글자 바뀜 (모션 규칙 B "글자가 바뀔 때"): 옛 글자는 위로 사라지고 새 글자는 아래서 올라옴 ──
+   모든 글자를 한 칸(grid 1/1)에 겹쳐 두어 가장 긴 글자만큼 자리를 미리 잡는다(바뀌어도 아래가 밀리지 않음).
+   움직이는 거리는 --swap-distance(기본 100% = 글자 한 줄). */
+.swap {
+  display: grid;
+}
+
+.swap > * {
+  grid-area: 1 / 1;
+  transition:
+    opacity var(--duration-stamp) var(--ease-out-soft),
+    transform var(--duration-stamp) var(--ease-out-soft);
+}
+
+.swap > [data-swap="idle"] {
+  opacity: 0;
+  transform: translateY(var(--swap-distance, 100%));
+}
+
+.swap > [data-swap="out"] {
+  opacity: 0;
+  transform: translateY(calc(var(--swap-distance, 100%) * -1));
+}
+
+/* ── D-23 동작 줄이기: 움직임 없이 끝 상태 ─────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .reveal > *,
+  .revealScroll > *,
+  .lineMask > .lineInner,
+  .fadeCascade > *,
+  .softIn,
+  .floatIn,
+  .choiceStamp > input:checked + span,
+  .numberRoll,
+  .numberRollDown,
+  .stamp[data-checked="true"],
+  .dot[data-checked="true"]::after,
+  .hop {
+    animation: none !important;
+  }
+
+  .dot,
+  .dot::after,
+  .swap > * {
+    transition: none;
+  }
+
+  .fill {
+    animation: none;
+    background-position: 0 0;
+  }
+
+  .pressable,
+  .pressable:active {
+    transition: none;
+    transform: none;
+  }
+}

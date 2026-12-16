@@ -1,0 +1,41 @@
+/* 고른 조건 상자 (시안 10 `.rg-sum`) */
+.box {
+  padding: 14px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-subtle);
+}
+
+.title {
+  font-size: var(--text-meta);
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+.rows {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--text-control);
+}
+
+.label {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+}
+
+.value {
+  font-weight: 700;
+  color: var(--color-text-strong);
+  text-align: right;
+}
+
+/* 겹친 글자 칸이 오른쪽 끝에 붙게 */
+.swap {
+  justify-items: end;
+}

@@ -1,0 +1,84 @@
+/* start-hero : 시작 화면 소개 (issue #230, 시안 dayro_prototype 시작 화면). */
+
+.hero {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 25rem;
+  padding: 0 20px 24px;
+  text-align: center;
+}
+
+/* 로고 뒤 은은한 보라 빛. */
+.hero::before {
+  content: "";
+  position: absolute;
+  top: 22%;
+  left: 50%;
+  width: 260px;
+  height: 260px;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--color-primary) 13%, transparent) 0%,
+    color-mix(in srgb, var(--color-primary-gradient-end) 6%, transparent) 45%,
+    transparent 72%
+  );
+  pointer-events: none;
+}
+
+/* 등장은 공용 모션 조각(줄 가림 · 보라 채움 · softIn · fadeCascade)이 맡는다(시안 26). 로고는 움직이지 않는다(모션 규칙 H). */
+.logo,
+.headline,
+.sub,
+.keywords {
+  position: relative;
+}
+
+.headline {
+  margin-top: 28px;
+  font-size: var(--text-headline);
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: -0.4px;
+  color: var(--color-text-strong);
+}
+
+.sub {
+  margin-top: 12px;
+  font-size: var(--text-body);
+  line-height: 1.5;
+  color: var(--color-text-subtle);
+}
+
+.keywords {
+  display: flex;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+/* 로고 래퍼: 이미지 아래 여백이 생기지 않게 줄 높이를 없앤다. (베타 칩은 2026-12-05 제거, #464) */
+.logo {
+  display: inline-block;
+  line-height: 0;
+}
+
+/* 칩: 3D 아이콘 20px + 글자, 연회색 바탕 + 먹색 글자(D-29). 높이는 예전 칩(위아래 7px + 글자)과 같게. */
+.keywords li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px 6px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-subtle);
+  color: var(--color-text-strong);
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+
+.keywords li img {
+  mix-blend-mode: multiply;
+}

@@ -1,0 +1,124 @@
+/* 홈 목적 칸 · 하단 바 (2026-12 디자인 개편 D-40~D-43 · D-73). 승인 시안 값 그대로. */
+
+.heading {
+  position: relative; /* 끌어올려진 자리에서 커버플로우 무대(sticky) 위에 그려지고 눌리게 */
+  margin: 36px 20px 4px;
+  color: var(--color-text-strong);
+  font-size: var(--text-title-sm);
+  font-weight: 700;
+}
+
+.grid {
+  position: relative; /* .heading 과 같은 이유 */
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 14px 16px 0;
+}
+
+.cell {
+  display: flex;
+}
+
+.purpose {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text-strong);
+}
+
+/* 아이콘 칸 모양은 공용 Icon3dTile — 여기서는 아래 여백만 */
+.purposeIcon {
+  margin-bottom: 8px;
+}
+
+.purposeTitle {
+  font-size: var(--text-body-lg);
+  font-weight: 800;
+}
+
+.purposeSubtitle {
+  color: var(--color-text-tertiary);
+  font-size: var(--text-label);
+}
+
+.bar {
+  display: grid;
+  flex-shrink: 0;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 8px;
+  /* 홈엔 푸터가 없어(정책 링크는 사이드 메뉴 맨 아래, 2026-12-12) 바가 맨 아래 — 아이폰 홈 막대 자리를 바가 비운다 */
+  padding: 12px 16px max(16px, calc(12px + env(safe-area-inset-bottom)));
+  background: var(--color-bar-glass);
+  box-shadow: var(--shadow-bar);
+}
+
+.cta,
+.secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 52px;
+  border-radius: var(--radius-card);
+  font-weight: 700;
+}
+
+.cta {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: var(--text-body-lg);
+  box-shadow: var(--shadow-cta-primary);
+}
+
+.secondary {
+  border: 1.5px solid var(--color-text-strong);
+  background: var(--color-surface);
+  color: var(--color-text-strong);
+  font-size: var(--text-body);
+}
+
+/* ── 호버 B안 살짝 떠오름 (2026-12-12 사용자 확정, 데스크톱 마우스만) ─────────
+   폰은 누르면 0.97(motionClass.pressable). 뜨는 건 위로만(모션 규칙 한 축), 누르는 동안은 눌림이 이긴다.
+   색 전환 140ms 는 pressable 이 맡는다. 동작 줄이기면 뜨지 않고 색만. */
+@media (hover: hover) and (pointer: fine) {
+  .purpose:hover {
+    border-color: var(--color-primary);
+  }
+
+  .cta:hover {
+    background: var(--color-primary-pressed);
+  }
+
+  .secondary:hover {
+    background: var(--color-surface-subtle);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .purpose:hover:not(:active) {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lift);
+  }
+
+  .cta:hover:not(:active) {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 18px -8px color-mix(in srgb, var(--color-primary) 55%, transparent);
+  }
+
+  .secondary:hover:not(:active) {
+    transform: translateY(-1px);
+  }
+}
+
+.cta:focus-visible,
+.secondary:focus-visible,
+.purpose:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}

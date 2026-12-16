@@ -1,0 +1,29 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding-top: 1.5rem;
+}
+
+.field {
+  margin-top: 1.5rem;
+}
+
+.duration {
+  margin-top: 0.75rem;
+}
+
+.wheel {
+  margin-top: 0.75rem;
+}
+
+/* 장소 수 카드 */
+.placeCount {
+  margin-top: 0.75rem;
+  margin-bottom: 1.5rem;
+}

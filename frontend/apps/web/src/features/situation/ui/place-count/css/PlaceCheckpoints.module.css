@@ -1,0 +1,80 @@
+/*
+ * 장소 수 체크포인트 원 (D-44 · D-45 · 시안 08): 최대 장소 수만큼 원을 선으로 잇고, 고른 수만큼 보라로.
+ * 보라 원 · 선은 위에 겹친 칸의 opacity 로만 켠다(transform · opacity 만). 켜질 땐 하나씩(70ms 간격) 240ms, 꺼질 땐 240ms.
+ */
+.row {
+  display: flex;
+  align-items: center;
+}
+
+.dot,
+.link {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.dot {
+  width: 14px;
+  height: 14px;
+}
+
+.link {
+  width: 12px;
+  height: 2px;
+}
+
+.dot::before,
+.dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--color-border-strong);
+  background: var(--color-surface);
+}
+
+.link::before,
+.link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-border-strong);
+}
+
+/* 위에 겹친 보라 */
+.dot::after {
+  border-color: var(--color-primary);
+}
+
+.link::after {
+  background: var(--color-primary);
+}
+
+.dot::after,
+.link::after {
+  opacity: 0;
+  transition: opacity var(--duration-stamp) var(--ease-out-soft);
+}
+
+.row > [data-on="true"]::after {
+  opacity: 1;
+  animation: checkpointOn var(--duration-stamp) var(--ease-out-soft) backwards;
+  animation-delay: calc(var(--delay-cascade) * var(--checkpoint-order, 0));
+}
+
+@keyframes checkpointOn {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot::after,
+  .link::after {
+    transition: none;
+  }
+
+  .row > [data-on="true"]::after {
+    animation: none;
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "@dayro/eslint-plugin",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "프로젝트 전용 eslint 규칙(tsx 는 화면만 — no-logic-in-tsx). web · admin · ui 가 함께 쓰는 repo tooling.",
+  "exports": "./src/index.mjs",
+  "scripts": {
+    "test:unit": "vitest run"
+  },
+  "devDependencies": {
+    "typescript-eslint": "8.62.0",
+    "vitest": "4.1.12"
+  }
+}

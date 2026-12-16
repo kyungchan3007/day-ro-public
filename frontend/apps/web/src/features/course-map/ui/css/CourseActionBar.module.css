@@ -1,0 +1,98 @@
+/*
+ * 코스 지도 화면 하단 (시안 14 course-map-or.html · 17 saved-detail-or.html `.bar2` · `.t1` · `.t2`).
+ * 한 줄 1 : 1.5 · 사이 8 · 위 12 옆 16 · 52px 모서리 12. 테두리 · 바탕 · 안전영역은 BottomActionBar 그대로.
+ */
+.bar {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 8px;
+  padding-top: 12px;
+  padding-inline: 16px;
+}
+
+/* 시안 17 `.help`: 두 칸 가로질러 가운데 12px 회색 · 아래 -2 */
+.hint {
+  grid-column: 1 / -1;
+  margin-bottom: -2px;
+  text-align: center;
+  font-size: var(--text-meta);
+  color: var(--color-text-muted);
+}
+
+.secondary,
+.primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  border-radius: var(--radius-card);
+  font-weight: 700;
+}
+
+/* 왼쪽: 먹색 1.5px 테두리 · 15px · 사이 4 */
+.secondary {
+  gap: 4px;
+  border: 1.5px solid var(--color-text-strong);
+  background: var(--color-surface);
+  color: var(--color-text-strong);
+  font-size: var(--text-body);
+}
+
+.secondary:active {
+  background: var(--color-surface-subtle);
+}
+
+.secondary:disabled {
+  opacity: 0.4;
+}
+
+/* 오른쪽: 보라 · 16px · 사이 5 · 보라 그림자. 꺼짐 = 회색 바탕 · 회색 글자 · 그림자 없음(시안 17 `.t2.off`), 켜질 때 240ms */
+.bar .primary {
+  gap: 5px;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: var(--text-body-lg);
+  box-shadow: var(--shadow-cta-primary);
+  transition:
+    transform var(--duration-tap) var(--ease-out-soft),
+    background-color var(--duration-stamp) var(--ease-out-soft),
+    color var(--duration-stamp) var(--ease-out-soft),
+    box-shadow var(--duration-stamp) var(--ease-out-soft);
+}
+
+.bar .primary:disabled {
+  background: var(--color-action-off);
+  color: var(--color-on-action-off);
+  box-shadow: none;
+}
+
+.icon {
+  display: inline-flex;
+}
+
+/* 수정완료 체크 도장(0 → 1.18 → 1, 240ms 튕김) */
+.iconStamp {
+  animation: iconStamp var(--duration-stamp) var(--ease-bounce);
+}
+
+@keyframes iconStamp {
+  0% {
+    transform: scale(0);
+  }
+  60% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar .primary {
+    transition: none;
+  }
+
+  .iconStamp {
+    animation: none;
+  }
+}

@@ -1,0 +1,11 @@
+/* 시안 16 `.em .bt`: 폭 100% 최대 280 · 52px · 모서리 12 · 보라 · 16px 700 */
+.cta {
+  width: 100%;
+  max-width: 280px;
+  height: 52px;
+  border-radius: var(--radius-card);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: var(--text-body-lg);
+  font-weight: 700;
+}

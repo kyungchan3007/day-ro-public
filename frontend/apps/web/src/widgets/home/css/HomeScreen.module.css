@@ -1,0 +1,19 @@
+/*
+ * 홈 스크롤 칸 (AppShell main, 2026-12 디자인 개편 D-35 · D-37).
+ * - container-type: size → 커버플로우 무대 높이 = 이 칸 높이(100cqh)
+ * - 가까운 사진 맞춤(proximity). 동네 칸을 지나면 features/home 훅이 끈다(되감기 없음)
+ */
+.screen {
+  container-type: size;
+  scroll-snap-type: y proximity;
+  scrollbar-width: none;
+}
+
+.screen::-webkit-scrollbar {
+  display: none;
+}
+
+/* 목적 카드 아래 여백 (하단 바는 스크롤 칸 밖 고정 영역) */
+.screen > :last-child {
+  margin-bottom: 32px;
+}

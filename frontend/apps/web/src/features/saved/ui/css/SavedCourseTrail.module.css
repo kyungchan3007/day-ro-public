@@ -1,0 +1,61 @@
+/*
+ * 찜한 코스 체크포인트 원 (시안 16 saved-list-or.html `.ss .tk`).
+ * 원 14px · 2.2px 보라 테두리 · 흰 바탕, 사이 선 12px · 2px 보라, 마지막 원은 흰 2px + 보라 1.6px 바깥 고리.
+ * 모션(2026-12-13 사용자 확정): 카드 등장 뒤 원마다 도장(0 → 1.18 → 1, 240ms 튕김) 70ms 간격, 선은 앞 원에서 왼쪽 → 오른쪽.
+ */
+.trail {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.dot {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 2.2px solid var(--color-primary);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  animation: trailStamp var(--duration-stamp) var(--ease-bounce) both;
+  animation-delay: calc(var(--delay-cascade) * var(--trail-step, 0));
+}
+
+.dot[data-last="true"] {
+  box-shadow:
+    0 0 0 2px var(--color-surface),
+    0 0 0 3.6px var(--color-primary);
+}
+
+.link {
+  flex: none;
+  width: 12px;
+  border-top: 2px solid var(--color-primary);
+  transform-origin: 0 50%;
+  animation: trailDraw var(--duration-stamp) var(--ease-out-soft) both;
+  animation-delay: calc(var(--delay-cascade) * var(--trail-step, 0));
+}
+
+@keyframes trailStamp {
+  0% {
+    transform: scale(0);
+  }
+  60% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes trailDraw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot,
+  .link {
+    animation: none;
+  }
+}

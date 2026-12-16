@@ -1,0 +1,21 @@
+/* 홈 슬라이스 토큰 (2026-12 디자인 개편 홈, 승인 시안 값). app/globals.css 만 import 한다. */
+@theme {
+  --text-hero: 1.625rem; /* 26px 홈 제목 · 동네 이름 */
+
+  --color-photo-empty: #d9d6e6; /* 사진 받기 전 · 사진 없는 동네 카드 바탕 */
+  --color-photo-shade: rgb(0 0 0 / 0.45); /* 사진 아래 글자 받침 그림자 */
+  --color-on-photo: #ffffff; /* 사진 위 글자 */
+  --color-on-photo-muted: rgb(255 255 255 / 0.88); /* 사진 위 보조 글자(동 · 구) */
+  --color-photo-sheen: rgb(255 255 255 / 0.42); /* 로딩 빛 가운데 */
+  --color-photo-sheen-soft: rgb(255 255 255 / 0.1); /* 로딩 빛 가장자리 */
+  --color-notice: rgb(26 21 46 / 0.86); /* "동네를 불러오고 있어요" 바탕 */
+  --color-dot: #d4d4d8; /* 커버플로우 세로 점 */
+  --color-bar-glass: rgb(255 255 255 / 0.96); /* 홈 하단 바 바탕 */
+
+  --shadow-photo-sheen: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 -24px 40px rgb(0 0 0 / 0.08); /* 로딩 카드 윤곽 */
+  --shadow-bar: 0 -10px 20px -14px rgb(26 26 26 / 0.25); /* 홈 하단 바 위 그림자 */
+
+  --duration-sheen: 1.8s; /* 로딩 빛 한 번 */
+  --duration-sheen-fade: 0.35s; /* 로딩 빛 · 안내 나타남 */
+  --duration-float: 1.6s; /* 안내 지도핀 둥실 한 바퀴 */
+}

@@ -1,0 +1,124 @@
+/* bottom-sheet : 공용 바텀시트 껍데기 (issue #227). 코스 저장 시트 시안(HTML) 기준.
+ * 모션 규칙 G(2026-12-13 시안 29 적용): 열기 360ms 감속 + 뒤 어두워짐 · 닫기 240ms 가속. */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-sheet);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: var(--color-overlay);
+  animation: fade-in var(--duration-sheet-in) var(--ease-sheet-in) both;
+}
+
+/* 닫히는 중: 내려간 뒤 사라진다(누를 수 없음 — inert). */
+.backdrop[data-state="closed"] {
+  animation: fade-out var(--duration-sheet-out) var(--ease-sheet-out) both;
+}
+
+.sheet {
+  width: 100%;
+  background: var(--color-surface);
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  padding: 10px 20px calc(20px + env(safe-area-inset-bottom));
+  animation: slide-up var(--duration-sheet-in) var(--ease-sheet-in) both;
+}
+
+/* 아래로 끌어서 닫기(onDragClose): 놓으면 제자리로 돌아올 때만 움직임이 보인다(끄는 동안은 손가락을 그대로 따름). */
+.draggable {
+  touch-action: pan-x;
+  transition: translate var(--duration-sheet-out) var(--ease-sheet-in);
+}
+
+.dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.backdrop[data-state="closed"] .sheet {
+  animation: slide-down var(--duration-sheet-out) var(--ease-sheet-out) both;
+}
+
+/* 동작 줄이기: 올라오고 내려가는 움직임 없이 서서히 나타나고 사라지기만 한다(끝 이벤트는 그대로 나서 닫힘 뒤 치운다). */
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    animation-name: fade-in;
+  }
+
+  .draggable {
+    transition: none;
+  }
+
+  .backdrop[data-state="closed"] .sheet {
+    animation-name: fade-out;
+  }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+
+@keyframes fade-out {
+  to { opacity: 0; }
+}
+
+@keyframes slide-up {
+  from { transform: translateY(100%); }
+}
+
+@keyframes slide-down {
+  to { transform: translateY(100%); }
+}
+
+/* 안에 포커스 가능 요소가 없을 때만 시트 자체가 포커스를 받는다(프로그램 포커스) → 테두리는 그리지 않는다. */
+.sheet:focus {
+  outline: none;
+}
+
+.handle {
+  width: 48px;
+  height: 4px;
+  margin: 0 auto 16px;
+  border-radius: var(--radius-pill);
+  background: var(--color-neutral-200);
+}
+
+.title {
+  margin-bottom: 8px;
+  text-align: center;
+  font-size: var(--text-body-lg);
+  font-weight: 600;
+  color: var(--color-text-strong);
+}
+
+/* header="start" (시안 15 `.sh .gr` · `.tt`): 손잡이 36px · 아래 12, 왼쪽 제목 18px 700 · 오른쪽 닫기 44px */
+.handleStart {
+  width: 36px;
+  margin-bottom: 12px;
+  background: var(--color-neutral-300);
+}
+
+.headerStart {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-right: -12px;
+}
+
+.titleStart {
+  min-width: 0;
+  font-size: var(--text-title);
+  font-weight: 700;
+  color: var(--color-text-strong);
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-pill);
+  color: var(--color-text-muted);
+}

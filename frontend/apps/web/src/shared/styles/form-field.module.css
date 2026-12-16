@@ -1,0 +1,21 @@
+/*
+ * 여러 라우터의 입력 폼이 함께 쓰는 규칙 묶음(issue #561). 각 화면 CSS 모듈이 `composes` 로 가져온다.
+ * 값만 같으면 globals.css 토큰으로, 규칙 묶음이 같으면 여기에 둔다. 한 라우터에서만 쓰면 그 슬라이스 CSS 에 둔다.
+ * 쓰는 곳: 코스 저장 시트(features/course-map) · 문의 폼(features/faq)
+ */
+
+/* 라벨 줄: 왼쪽 라벨 · 오른쪽 글자 수, 아래 6 */
+.labelRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0 2px 6px;
+}
+
+/* 글자 수 "12/30": 12px 500 회색 · 숫자 폭 고정 */
+.count {
+  font-size: var(--text-meta);
+  font-weight: 500;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}

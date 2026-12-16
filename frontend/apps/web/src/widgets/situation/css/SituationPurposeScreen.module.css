@@ -1,0 +1,15 @@
+.content {
+  display: flex;
+  flex-direction: column;
+  padding-top: 1.25rem;
+  padding-bottom: 0.5rem;
+}
+
+/* 시안 10 `.rg-grid` 위 22px · `.rg-sum` 위 20px */
+.grid {
+  margin-top: 1.375rem;
+}
+
+.conditions {
+  margin-top: 1.25rem;
+}

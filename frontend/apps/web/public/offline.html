@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>인터넷에 연결되어 있지 않아요 | 데이로</title>
+<!--
+  네트워크 끊김 화면 (시안 30 ① · issue #544).
+  서비스 워커(public/sw.js)가 미리 저장해 두고, 화면 이동이 네트워크 실패할 때만 이 파일을 돌려준다.
+  끊긴 상태에서 그려지므로 앱 코드 · 글꼴 · 이미지 요청 없이 혼자 그려진다:
+  - 로고는 packages/ui/src/logo/assets/logo-horizontal.webp 를 그대로 넣었다(data URI)
+  - 모양은 오류 화면(widgets/error StatusScreen · shared/ui/layout CardScreen)과 같은 "로고 + 흰 카드" (2026-12-16 사용자)
+    값은 그 화면의 실제 계산값: 바탕 #f6f6f6 · 카드 반경 20 · 제목 20/800 · 설명 14 · 보라 버튼 52 높이
+    제목은 좁은 화면(320)에서 카드를 넘지 않게 단어 단위로 줄바꿈(keep-all)
+  - 문구는 shared/static/network 와 같은 승인 문구
+  - 다시 시도 = 지금 주소(쿼리 포함)를 다시 연다(스크립트 없이 빈 href 링크)
+  - 점검 페이지(cloudflare/fallback.mjs)가 이 파일을 틀로 쓴다: title · h1 · .lines 자리 · .action 을 바꾼다
+-->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #f6f6f6; }
+  body {
+    font-family: "Pretendard Variable", Pretendard, -apple-system, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    color: #111111; -webkit-font-smoothing: antialiased; word-break: keep-all;
+  }
+  main {
+    max-width: 640px; min-height: 100%; margin: 0 auto;
+    padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .logo { margin-bottom: 20px; }
+  .logo img { display: block; width: 101px; height: auto; }
+  .card {
+    width: 100%; padding: 24px; background: #ffffff; border: 1px solid #e5e5e5; border-radius: 20px; text-align: center;
+    box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  }
+  @media (min-width: 640px) { main { padding-left: 24px; padding-right: 24px; } .card { padding: 32px; } }
+  h1 { font-size: 20px; line-height: 27.5px; font-weight: 800; }
+  .lines { margin-top: 12px; font-size: 14px; line-height: 22.75px; color: #6b6b6b; }
+  .lines span { display: block; white-space: nowrap; }
+  .action {
+    margin-top: 24px; width: 100%; height: 52px; padding: 0 20px; border-radius: 999px;
+    background: #6a4bd6; color: #ffffff; font-size: 15px; font-weight: 600; text-decoration: none;
+    display: flex; align-items: center; justify-content: center; user-select: none;
+  }
+  .action:hover { background: #7559d9; }
+  .action:active { background: #4f34ad; }
+  .action:focus-visible { outline: 2px solid #6a4bd6; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="logo"><img src="data:image/webp;base64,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" alt="Dayro"></div>
+  <section class="card" aria-labelledby="status-title">
+    <h1 id="status-title">인터넷에 연결되어 있지 않아요</h1>
+    <a class="action" href="">다시 시도</a>
+  </section>
+</main>
+</body>
+</html>

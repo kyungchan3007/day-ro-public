@@ -1,0 +1,12 @@
+/* 왼쪽 제목 + 오른쪽 작은 그림(시안 09 · 10 `.rg-hd`) */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.illustration {
+  flex-shrink: 0;
+  height: auto;
+}

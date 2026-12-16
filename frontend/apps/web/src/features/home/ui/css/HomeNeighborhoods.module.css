@@ -1,0 +1,578 @@
+/*
+ * 홈 인기 동네 세로 커버플로우 (2026-12 디자인 개편 D-35~D-39 · D-70~D-72).
+ * 승인 시안 2026-12-09 home-coverflow · 2026-12-12 사진 로딩 B안 값 그대로.
+ *
+ * - 기본(스크롤 연동 미지원 · 5장이 아님): 세로 목록 (D-39)
+ * - `.flow` + `animation-timeline` 지원: 긴 구간(.cf) + sticky 무대, 230px 스크롤마다 한 동네.
+ *   카드 자세는 스크롤 진행도에 묶인 키프레임(아래 card0~4) — 스크립트 없음.
+ * - 스크롤 칸(AppShell main)은 `container-type: size` → 무대 높이 = 100cqh (widgets/home)
+ * - 레이아웃 속성 애니메이션 없음(transform · opacity · 그리기 속성만). 시안의 점 높이 변화는
+ *   보라 막대가 점 위를 미끄러지는 transform 으로 바꿨다.
+ */
+
+/* 스크롤 진행도로 움직이는 계산 값(디자인 토큰 아님): 위아래 사진 옅게 · 카드 앞뒤 순서 */
+@property --veil {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --depth {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
+/* ── 기본: 세로 목록 ─────────────────────────────────────────── */
+.cf {
+  position: relative;
+}
+
+.snap {
+  display: none;
+}
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+}
+
+.title {
+  padding: 8px 20px 0;
+  color: var(--color-text-strong);
+  font-size: var(--text-hero);
+  font-weight: 700;
+  line-height: 34px;
+  letter-spacing: -0.03em;
+  white-space: pre-line;
+}
+
+.wrap {
+  position: relative;
+  margin-top: 10px;
+}
+
+.track {
+  display: grid;
+  gap: 14px;
+  padding: 0 16px;
+}
+
+.shift {
+  display: contents;
+}
+
+.card {
+  position: relative;
+  height: 240px;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--color-photo-empty);
+}
+
+/* 위아래 사진 옅게(--veil). 카드 안 맨 마지막에 그려져 사진 · 글자 위를 덮는다 */
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-surface);
+  opacity: var(--veil);
+  pointer-events: none;
+}
+
+.photo,
+.photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.placeholder {
+  filter: blur(14px);
+  transform: scale(1.15);
+}
+
+.full {
+  opacity: 0;
+  transition: opacity var(--duration-step) var(--ease-out-soft);
+}
+
+.card[data-loaded="true"] .full {
+  opacity: 1;
+}
+
+/* 로딩 빛: 오른쪽 → 왼쪽 (D-71) */
+.sheen {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-sheen-fade);
+}
+
+.card[data-loaded="false"] .sheen {
+  opacity: 1;
+}
+
+.sheen::before {
+  content: "";
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 45%;
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    var(--color-photo-sheen-soft) 30%,
+    var(--color-photo-sheen) 50%,
+    var(--color-photo-sheen-soft) 70%,
+    transparent 100%
+  );
+  transform: translateX(260%) skewX(-12deg);
+  animation: sheen var(--duration-sheen) var(--ease-out-soft) infinite;
+  animation-delay: var(--sheen-delay); /* 카드마다 0.12초씩(인라인) */
+}
+
+.sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--shadow-photo-sheen);
+}
+
+@keyframes sheen {
+  0% {
+    transform: translateX(260%) skewX(-12deg);
+  }
+  70%,
+  100% {
+    transform: translateX(-160%) skewX(-12deg);
+  }
+}
+
+/* 아래쪽 글자 칸. 받침 그림자(높이 55%)를 같이 그린다. 사진 · 빛 다음에 그려져 위에 온다 */
+.info {
+  position: absolute;
+  inset: auto 0 0 0;
+  min-height: 55%;
+  background: linear-gradient(to top, var(--color-photo-shade), transparent);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 16px 16px 18px;
+  color: var(--color-on-photo);
+}
+
+.name {
+  display: block;
+  font-size: var(--text-hero);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.place {
+  display: block;
+  margin-top: 2px;
+  color: var(--color-on-photo-muted);
+  font-size: var(--text-label);
+}
+
+.goSlot {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.go {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 2px;
+  height: 36px;
+  padding: 0 10px 0 14px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  font-size: var(--text-label);
+  font-weight: 700;
+  white-space: nowrap;
+  position: relative;
+}
+
+/* 터치 영역 44px: 보이는 알약(36px)보다 위아래로 넓힌다 */
+.go::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
+
+/* 로딩 중 버튼은 옅게. 스크롤 키프레임이 opacity 를 쓰므로 filter 로 겹친다 */
+.card[data-loaded="false"] .go {
+  filter: opacity(0.55);
+}
+
+.dots {
+  display: none;
+}
+
+/* "동네를 불러오고 있어요" (D-71) */
+.notice {
+  position: absolute;
+  top: calc(50% - 120px + 14px);
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px 10px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--color-notice);
+  color: var(--color-on-photo);
+  font-size: var(--text-control);
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, 8px);
+  transition:
+    opacity var(--duration-stamp),
+    transform var(--duration-sheen-fade) var(--ease-out-soft);
+  pointer-events: none;
+}
+
+.notice[data-visible="true"] {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.noticeIcon {
+  display: none;
+}
+
+.notice[data-long="true"] .noticeIcon {
+  display: block;
+  animation: float var(--duration-float) ease-in-out infinite;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(4deg);
+  }
+}
+
+/* ── 커버플로우: 5장 + 스크롤 연동 지원 + 움직임 허용 + 무대 높이 360px 이상 ─────────
+   - 동작 줄이기(D-23)면 세로 목록(움직임 없는 끝 상태)
+   - 낮은 가로 화면처럼 스크롤 칸이 낮으면 240px 카드가 잘리므로 세로 목록
+   features/home 훅은 무대가 sticky 인지로 커버플로우 여부를 판단한다(이 조건과 한 곳). */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @container (min-height: 360px) {
+      /* 1위 가운데에서 시작 · 아래로 2~5위 → 목적 카드 · 위로 5 → 4 → 3 → 2 → 1위 한 바퀴(2026-12-12 사용자 확정).
+         처음 그림(스크롤 0)은 1위. 하이드레이션 뒤 훅이 .loop 를 붙이며 위에 5칸을 더하고 같은 만큼 스크롤을 내린다. */
+      .flow {
+        --cf-lead: 1150px; /* 5칸 × 230px — 아직 안 붙은 위쪽 한 바퀴 */
+        height: calc(100cqh + 920px); /* 무대 + 아래 4칸 × 230px */
+        view-timeline: --home-cf block;
+      }
+
+      /* 5위 아래 빈 "아래 카드 자리"만큼 다음 칸을 끌어올린다(--cf-tail 은 훅이 잰다) */
+      .flow {
+        margin-bottom: calc(-1 * var(--cf-tail, 0px));
+      }
+
+      .flow.loop {
+        --cf-lead: 0px;
+        height: calc(100cqh + 2070px); /* 무대 + (위 5 + 아래 4)칸 × 230px */
+      }
+
+      .flow .snap {
+        display: block;
+        position: absolute;
+        left: 0;
+        width: 1px;
+        height: 1px;
+        top: calc(var(--snap-index) * 230px - var(--cf-lead));
+        scroll-snap-align: start;
+      }
+
+      .flow:not(.loop) .snap:nth-child(-n + 5) {
+        display: none;
+      }
+
+      .flow .stage {
+        position: sticky;
+        top: 0;
+        height: 100cqh;
+        overflow: hidden;
+      }
+
+      .flow .wrap {
+        flex: 1;
+        min-height: 0;
+      }
+
+      .flow .track {
+        position: absolute;
+        inset: 0;
+        display: block;
+        padding: 0;
+        overflow: hidden;
+        perspective: 1000px;
+        /* 칸 끝에서 옅어짐(D-37). 가림막은 알파만 쓰므로 불투명한 색이면 된다 */
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0, var(--color-surface) 36px, var(--color-surface) calc(100% - 20px), transparent 100%);
+        mask-image: linear-gradient(to bottom, transparent 0, var(--color-surface) 36px, var(--color-surface) calc(100% - 20px), transparent 100%);
+      }
+
+      .flow .shift {
+        display: block;
+        position: absolute;
+        inset: 0;
+      }
+
+      .flow .card {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: calc(100% - 32px);
+        transform-style: preserve-3d;
+        z-index: var(--depth);
+        will-change: transform, opacity;
+        /* 단축 표기(animation: …)는 CSS 모듈이 fill 값을 이름으로 바꿔 버려 쓰지 않는다 */
+        animation-duration: auto;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --home-cf;
+        animation-range: contain calc(0px - var(--cf-lead)) contain 100%;
+      }
+
+      .flow .card:nth-child(1) { animation-name: card0; }
+      .flow .card:nth-child(2) { animation-name: card1; }
+      .flow .card:nth-child(3) { animation-name: card2; }
+      .flow .card:nth-child(4) { animation-name: card3; }
+      .flow .card:nth-child(5) { animation-name: card4; }
+
+      /* 나타남(투명 · 6px)은 감싼 칸이, 호버 · 눌림 transform 은 안쪽 버튼이 — 애니메이션이 덮지 않게 */
+      .flow .goSlot {
+        /* 단축 표기(animation: …)는 CSS 모듈이 fill 값을 이름으로 바꿔 버려 쓰지 않는다 */
+        animation-duration: auto;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --home-cf;
+        animation-range: contain calc(0px - var(--cf-lead)) contain 100%;
+      }
+
+      .flow .card:nth-child(1) .goSlot { animation-name: go0; }
+      .flow .card:nth-child(2) .goSlot { animation-name: go1; }
+      .flow .card:nth-child(3) .goSlot { animation-name: go2; }
+      .flow .card:nth-child(4) .goSlot { animation-name: go3; }
+      .flow .card:nth-child(5) .goSlot { animation-name: go4; }
+
+      /* 오른쪽 세로 점 5개 + 지금 동네 보라 막대 (D-38) */
+      .flow .dots {
+        position: absolute;
+        top: 50%;
+        right: 6px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        transform: translateY(-50%);
+      }
+
+      .dot {
+        width: 4px;
+        height: 4px;
+        border-radius: var(--radius-pill);
+        background: var(--color-dot);
+      }
+
+      .pill {
+        position: absolute;
+        top: -5px;
+        left: 0;
+        width: 4px;
+        height: 14px;
+        border-radius: var(--radius-pill);
+        background: var(--color-primary);
+        animation-name: pill;
+        animation-duration: auto;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --home-cf;
+        animation-range: contain calc(0px - var(--cf-lead)) contain 100%;
+      }
+
+    }
+  }
+}
+
+/* 한 칸 = 점 4 + 간격 10. 위치 -5(1위) ~ -1(5위) · 0(1위) ~ 4(5위): 지금 동네 점으로 */
+@keyframes pill {
+  0% { transform: translateY(0px); }
+  44.444% { transform: translateY(56px); }
+  55.556% { transform: translateY(0px); }
+  100% { transform: translateY(56px); }
+}
+
+/* 카드 자세 키프레임 — 승인 시안 pose(): 한 칸 y 201.6 · z -110 · rotateX 36 · scale .94 · veil .35 /
+   두 칸 y 297.6 · z -220 · scale .88 · 투명. 꺾이는 점(정수 칸 · ±2.5 순환)마다 값, 사이는 선형 보간.
+   진행 0~100% = 지금 동네 위치 -5 ~ 4. 0 = 1위(처음), 아래로 1~4 = 2~5위 → 목적 카드,
+   위로 -1~-5 = 5 · 4 · 3 · 2 · 1위(한 바퀴, 순환). -5 는 처음과 같은 자세 — 닿으면 훅이 0 으로 옮긴다.
+   0 ~ 4 는 순환하지 않는다: 지난 카드는 위로 사라지고 5위 아래엔 아무것도 없다(1위 위 5위만 예외). */
+
+@keyframes card0 {
+  0% { transform: translate(-50%, -50%) translateY(0px) translateZ(0px) rotateX(0deg) scale(1); opacity: 1; --veil: 0; --depth: 100; }
+  11.111% { transform: translate(-50%, -50%) translateY(-201.6px) translateZ(-110px) rotateX(36deg) scale(0.94); opacity: 1; --veil: 0.35; --depth: 90; }
+  22.222% { transform: translate(-50%, -50%) translateY(-297.6px) translateZ(-220px) rotateX(36deg) scale(0.88); opacity: 0; --veil: 0.35; --depth: 80; }
+  27.778% { transform: translate(-50%, -50%) translateY(-297.6px) translateZ(-220px) rotateX(36deg) scale(0.88); opacity: 0; --veil: 0.35; --depth: 75; }
+  27.779% { transform: translate(-50%, -50%) translateY(297.6px) translateZ(-220px) rotateX(-36deg) scale(0.88); opacity: 0; --veil: 0.35; --depth: 75; }
+  33.333% { transform: translate(-50%, -50%) translateY(297.6px) translateZ(-220px) rotateX(-36deg) scale(0.88); opacity: 0; --veil: 0.35; --depth: 80; }
+  44.444% { transform: translate(-50%, -50%) translateY(201.6px) translateZ(-110px) rotateX(-36deg) scale(0.94); opacity: 1; --veil: 0.35; --depth: 90; }
+  55.556% { transform: translate(-50%, -50%) translateY(0px) translateZ(0px) rotateX(0deg) scale(1); opacity: 1; --veil: 0; --depth: 100; }
+  66.667% { transform: translate(-50%, -50%) translateY(-201.6px) translateZ(-110px) rotateX(36deg) scale(0.94); opacity: 1; --veil: 0.35; --depth: 90; }
+  77.778% { transform: translate(-50%, -50%) translateY(-297.6px) translateZ(-220px) rotateX(36deg) scale(0.88); opacity: 0; --veil: 0.35; --depth: 80; }
+  83.333% { transform: translate(-50%, -50%) translateY(-297.6px) translateZ(-220px) rotateX(36deg) scale(0.88); opacity: 0; --veil: 0.35; --depth: 75; }
+  100% { transform: translate(-50%, -50%) translateY(-297.6px) translateZ(-220px) rotateX(36deg) scale(0.88); opacity: 0; --veil: 0.35; --depth: 75; }
+}
+@keyframes go0 {
+  0% { opacity: 1; transform: translateY(0px); visibility: visible; }
+  4.444% { opacity: 0; transform: translateY(6px); visibility: hidden; }
+  51.111% { opacity: 0; transform: translateY(6px); visibility: hidden; }
+  55.556% { opacity: 1; transform: translateY(0px); visibility: visible; }
+  60% { opacity: 0; transform: translateY(6px); visibility: hidden; }
+  100% { opacity: 0; transform: translateY(6px); visibility: hidden; }
+}
+@keyframes card1 {
+  0% { transform: translate(-50%, -50%) translateY(201.6px) translateZ(-110px) rotateX(-36deg) scale(0.94); opacity: 1; --veil: 0.35; --depth: 90; }
+  11.111% { transform: translate(-50%, -50%) translateY(0px) translateZ(0px) rotateX(0deg) scale(1); opacity: 1; --veil: 0; --depth: 100; }
+  22.222% { transform: translate(-50%, -50%) translateY(-201.6px) translateZ(-110px) rotateX(36deg) scale(0.94); opacity: 1; --veil: 0.35; --depth: 90; }
+  33.333% { transform: translate(-50%, -50%) translateY(-297.6px) translateZ(-220px) rotateX(36deg) scale(0.88); opacity: 0; --veil: 0.35; --depth: 80; }
+  38.889% { transform: translate(-50%, -50%) translateY(-297.6px) translateZ(-220px) rotateX(36deg) scale(0.88); opacity: 0; --veil: 0.35; --depth: 75; }
+  38.89% { transform: translate(-50%, -50%) translateY(297.6px) translateZ(-220px) rotateX(-36deg) scale(0.88); opacity: 0; --veil: 0.35; --depth: 75; }
+  44.444% { transform: translate(-50%, -50%) translateY(297.6px) translateZ(-220px) rotateX(-36deg) scale(0.88); opacity: 0; --veil: 0.35; --depth: 80; }
+  55.556% { transform: translate(-50%, -50%) translateY(201.6px) translateZ(-110px) rotateX(-36deg) scale(0.94); opacity: 1; --veil: 0.35; --depth: 90; }
+  66.667% { transform: translate(-50%, -50%) translateY(0px) translateZ(0px) rotateX(0deg) scale(1); opacity: 1; --veil: 0; --depth: 100; }
+  77.778% { transform: translate(-50%, -50%) translateY(-201.6px) translateZ(-110px) rotateX(36deg) scale(0.94); opacity: 1; --veil: 0.35; --depth: 90; }
+  88.889% { transform: translate(-50%, -50%) translateY(-297.6px) translateZ(-220px) rotateX(36deg) scale(0.88); opacity: 0; --veil: 0.35; --depth: 80; }
+  94.444% { transform: translate(-50%, -50%) translateY(-297.6px) translateZ(-220px) rotateX(36deg) scale(0.88); opacity: 0; --veil: 0.35; --depth: 75; }
+  100% { transform: translate(-50%, -50%) translateY(-297.6px) translateZ(-220px) rotateX(36deg) scale(0.88); opacity: 0; --veil: 0.35; --depth: 75; }
+}
+@keyframes go1 {
+  0% { opacity: 0; transform: translateY(6px); visibility: hidden; }
+  6.667% { opacity: 0; transform: translateY(6px); visibility: hidden; }
+  11.111% { opacity: 1; transform: translateY(0px); visibility: visible; }
+  15.556% { opacity: 0; transform: translateY(6px); visibility: hidden; }
+  62.222% { opacity: 0; transform: translateY(6px); visibility: hidden; }
+  66.667% { opacity: 1; transform: translateY(0px); visibility: visible; }
+  71.111% { opacity: 0; transform: translateY(6px); visibility: hidden; }
+  100% { opacity: 0; transform: translateY(6px); visibility: hidden; }
+}
+@keyframes card2 {
+  0% { transform: translate(-50%, -50%) translateY(297.6px) translateZ(-220px) rotateX(-36deg) scale(0.88); opacity: 0; --veil: 0.35; --depth: 80; }
+  11.111% { transform: translate(-50%, -50%) translateY(201.6px) translateZ(-110px) rotateX(-36deg) scale(0.94); opacity: 1; --veil: 0.35; --depth: 90; }
+  22.222% { transform: translate(-50%, -50%) translateY(0px) translateZ(0px) rotateX(0deg) scale(1); opacity: 1; --veil: 0; --depth: 100; }
+  33.333% { transform: translate(-50%, -50%) translateY(-201.6px) translateZ(-110px) rotateX(36deg) scale(0.94); opacity: 1; --veil: 0.35; --depth: 90; }
+  44.444% { transform: translate(-50%, -50%) translateY(-297.6px) translateZ(-220px) rotateX(36deg) scale(0.88); opacity: 0; --veil: 0.35; --depth: 80; }
+  50% { transform: translate(-50%, -50%) translateY(-297.6px) translateZ(-220px) rotateX(36deg) scale(0.88); opacity: 0; --veil: 0.35; --depth: 75; }
+  50.001% { transform: translate(-50%, -50%) translateY(297.6px) translateZ(-220px) rotateX(-36deg) scale(0.88); opacity: 0; --veil: 0.35; --depth: 75; }
+  55.556% { transform: translate(-50%, -50%) translateY(297.6px) translateZ(-220px) rotateX(-36deg) scale(0.88); opacity: 0; --veil: 0.35; --depth: 80; }
+  66.667% { transform: translate(-50%, -50%) translateY(201.6px) translateZ(-110px) rotateX(-36deg) scale(0.94); opacity: 1; --veil: 0.35; --depth: 90; }
+  77.778% { transform: translate(-50%, -50%) translateY(0px) translateZ(0px) rotateX(0deg) scale(1); opacity: 1; --veil: 0; --depth: 100; }
+  88.889% { transform: translate(-50%, -50%) translateY(-201.6px) translateZ(-110px) rotateX(36deg) scale(0.94); opacity: 1; --veil: 0.35; --depth: 90; }
+  100% { transform: translate(-50%, -50%) translateY(-297.6px) translateZ(-220px) rotateX(36deg) scale(0.88); opacity: 0; --veil: 0.35; --depth: 80; }
+}
+@keyframes go2 {
+  0% { opacity: 0; transform: translateY(6px); visibility: hidden; }
+  17.778% { opacity: 0; transform: translateY(6px); visibility: hidden; }
+  22.222% { opacity: 1; transform: translateY(0px); visibility: visible; }
+  26.667% { opacity: 0; transform: translateY(6px); visibility: hidden; }
+  73.333% { opacity: 0; transform: translateY(6px); visibility: hidden; }
+  77.778% { opacity: 1; transform: translateY(0px); visibility: visible; }
+  82.222% { opacity: 0; transform: translateY(6px); visibility: hidden; }
+  100% { opacity: 0; transform: translateY(6px); visibility: hidden; }
+}
+@keyframes card3 {
+  0% { transform: translate(-50%, -50%) translateY(-297.6px) translateZ(-220px) rotateX(36deg) scale(0.88); opacity: 0; --veil: 0.35; --depth: 80; }
+  5.556% { transform: translate(-50%, -50%) translateY(-297.6px) translateZ(-220px) rotateX(36deg) scale(0.88); opacity: 0; --veil: 0.35; --depth: 75; }
+  5.557% { transform: translate(-50%, -50%) translateY(297.6px) translateZ(-220px) rotateX(-36deg) scale(0.88); opacity: 0; --veil: 0.35; --depth: 75; }
+  11.111% { transform: translate(-50%, -50%) translateY(297.6px) translateZ(-220px) rotateX(-36deg) scale(0.88); opacity: 0; --veil: 0.35; --depth: 80; }
+  22.222% { transform: translate(-50%, -50%) translateY(201.6px) translateZ(-110px) rotateX(-36deg) scale(0.94); opacity: 1; --veil: 0.35; --depth: 90; }
+  33.333% { transform: translate(-50%, -50%) translateY(0px) translateZ(0px) rotateX(0deg) scale(1); opacity: 1; --veil: 0; --depth: 100; }
+  44.444% { transform: translate(-50%, -50%) translateY(-201.6px) translateZ(-110px) rotateX(36deg) scale(0.94); opacity: 1; --veil: 0.35; --depth: 90; }
+  55.556% { transform: translate(-50%, -50%) translateY(-297.6px) translateZ(-220px) rotateX(36deg) scale(0.88); opacity: 0; --veil: 0.35; --depth: 80; }
+  61.111% { transform: translate(-50%, -50%) translateY(-297.6px) translateZ(-220px) rotateX(36deg) scale(0.88); opacity: 0; --veil: 0.35; --depth: 75; }
+  61.112% { transform: translate(-50%, -50%) translateY(297.6px) translateZ(-220px) rotateX(-36deg) scale(0.88); opacity: 0; --veil: 0.35; --depth: 75; }
+  66.667% { transform: translate(-50%, -50%) translateY(297.6px) translateZ(-220px) rotateX(-36deg) scale(0.88); opacity: 0; --veil: 0.35; --depth: 80; }
+  77.778% { transform: translate(-50%, -50%) translateY(201.6px) translateZ(-110px) rotateX(-36deg) scale(0.94); opacity: 1; --veil: 0.35; --depth: 90; }
+  88.889% { transform: translate(-50%, -50%) translateY(0px) translateZ(0px) rotateX(0deg) scale(1); opacity: 1; --veil: 0; --depth: 100; }
+  100% { transform: translate(-50%, -50%) translateY(-201.6px) translateZ(-110px) rotateX(36deg) scale(0.94); opacity: 1; --veil: 0.35; --depth: 90; }
+}
+@keyframes go3 {
+  0% { opacity: 0; transform: translateY(6px); visibility: hidden; }
+  28.889% { opacity: 0; transform: translateY(6px); visibility: hidden; }
+  33.333% { opacity: 1; transform: translateY(0px); visibility: visible; }
+  37.778% { opacity: 0; transform: translateY(6px); visibility: hidden; }
+  84.444% { opacity: 0; transform: translateY(6px); visibility: hidden; }
+  88.889% { opacity: 1; transform: translateY(0px); visibility: visible; }
+  93.333% { opacity: 0; transform: translateY(6px); visibility: hidden; }
+  100% { opacity: 0; transform: translateY(6px); visibility: hidden; }
+}
+@keyframes card4 {
+  0% { transform: translate(-50%, -50%) translateY(-201.6px) translateZ(-110px) rotateX(36deg) scale(0.94); opacity: 1; --veil: 0.35; --depth: 90; }
+  11.111% { transform: translate(-50%, -50%) translateY(-297.6px) translateZ(-220px) rotateX(36deg) scale(0.88); opacity: 0; --veil: 0.35; --depth: 80; }
+  16.667% { transform: translate(-50%, -50%) translateY(-297.6px) translateZ(-220px) rotateX(36deg) scale(0.88); opacity: 0; --veil: 0.35; --depth: 75; }
+  16.668% { transform: translate(-50%, -50%) translateY(297.6px) translateZ(-220px) rotateX(-36deg) scale(0.88); opacity: 0; --veil: 0.35; --depth: 75; }
+  22.222% { transform: translate(-50%, -50%) translateY(297.6px) translateZ(-220px) rotateX(-36deg) scale(0.88); opacity: 0; --veil: 0.35; --depth: 80; }
+  33.333% { transform: translate(-50%, -50%) translateY(201.6px) translateZ(-110px) rotateX(-36deg) scale(0.94); opacity: 1; --veil: 0.35; --depth: 90; }
+  44.444% { transform: translate(-50%, -50%) translateY(0px) translateZ(0px) rotateX(0deg) scale(1); opacity: 1; --veil: 0; --depth: 100; }
+  55.556% { transform: translate(-50%, -50%) translateY(-201.6px) translateZ(-110px) rotateX(36deg) scale(0.94); opacity: 1; --veil: 0.35; --depth: 90; }
+  66.667% { transform: translate(-50%, -50%) translateY(-297.6px) translateZ(-220px) rotateX(36deg) scale(0.88); opacity: 0; --veil: 0.35; --depth: 80; }
+  72.222% { transform: translate(-50%, -50%) translateY(-297.6px) translateZ(-220px) rotateX(36deg) scale(0.88); opacity: 0; --veil: 0.35; --depth: 75; }
+  72.223% { transform: translate(-50%, -50%) translateY(297.6px) translateZ(-220px) rotateX(-36deg) scale(0.88); opacity: 0; --veil: 0.35; --depth: 75; }
+  77.778% { transform: translate(-50%, -50%) translateY(297.6px) translateZ(-220px) rotateX(-36deg) scale(0.88); opacity: 0; --veil: 0.35; --depth: 80; }
+  88.889% { transform: translate(-50%, -50%) translateY(201.6px) translateZ(-110px) rotateX(-36deg) scale(0.94); opacity: 1; --veil: 0.35; --depth: 90; }
+  100% { transform: translate(-50%, -50%) translateY(0px) translateZ(0px) rotateX(0deg) scale(1); opacity: 1; --veil: 0; --depth: 100; }
+}
+@keyframes go4 {
+  0% { opacity: 0; transform: translateY(6px); visibility: hidden; }
+  40% { opacity: 0; transform: translateY(6px); visibility: hidden; }
+  44.444% { opacity: 1; transform: translateY(0px); visibility: visible; }
+  48.889% { opacity: 0; transform: translateY(6px); visibility: hidden; }
+  95.556% { opacity: 0; transform: translateY(6px); visibility: hidden; }
+  100% { opacity: 1; transform: translateY(0px); visibility: visible; }
+}
+
+/* 호버 B안 (2026-12-12, 데스크톱 마우스만): 연보라 바탕 + 1px 뜸. 폰은 누르면 0.97(pressable) */
+@media (hover: hover) and (pointer: fine) {
+  .go:hover {
+    background: var(--color-primary-tint);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .go:hover:not(:active) {
+    transform: translateY(-1px);
+  }
+}
+
+/* D-23 · D-71 동작 줄이기: 빛 · 둥실 · 사진 페이드 없이 문구만 */
+@media (prefers-reduced-motion: reduce) {
+  .sheen::before {
+    display: none;
+  }
+
+  .notice[data-long="true"] .noticeIcon {
+    animation: none;
+  }
+
+  .full,
+  .notice {
+    transition: none;
+  }
+}

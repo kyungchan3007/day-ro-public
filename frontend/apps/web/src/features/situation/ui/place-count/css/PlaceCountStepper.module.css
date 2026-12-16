@@ -1,0 +1,70 @@
+/* 장소 수 카드 (D-44 · D-45 · 시안 08): 테두리 카드, 왼쪽 질문 + 체크포인트 원, 오른쪽 − 값 + */
+.card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.text {
+  min-width: 0;
+}
+
+.checkpoints {
+  margin-top: 10px;
+}
+
+.controls {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+}
+
+.stepButton {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-strong);
+  transition: transform var(--duration-tap) var(--ease-out-soft);
+}
+
+.stepButton:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.stepButton:disabled {
+  color: var(--color-border-strong);
+  cursor: default;
+}
+
+.stepButton:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.value {
+  min-width: 48px;
+  text-align: center;
+  color: var(--color-text-strong);
+}
+
+.unit {
+  margin-left: 1px;
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stepButton {
+    transition: none;
+  }
+}

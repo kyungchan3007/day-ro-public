@@ -1,0 +1,212 @@
+/*
+ * 방문 순서 줄 (D-53, 시안 13 course-result-or.html `.crs3`).
+ * 시안 값 → 가장 가까운 토큰: 바탕 #f6f6f8 → surface-subtle · 원 테두리 #e5e5e8 → border · 점선 #bdbdbd · 선 #d4d4d8 · #d9d9de → border-strong
+ * · 빈 칸 글자 #a3a3a3 → neutral-400 · 이름 #1a1a1a → text-strong · 안내 #6b6b6b → text-muted · 모서리 14 → radius-lg
+ */
+.panel {
+  padding: 12px 6px 10px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-subtle);
+}
+
+.slots {
+  display: grid;
+  grid-template-columns: repeat(var(--slot-count), minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.slot {
+  position: relative;
+  min-width: 0;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* 34px 원: 고른 칸 = 흰 원 + 1px 테두리 + 3D 아이콘 22px, 빈 칸 = 흰 원 + 1.6px 점선 + 번호 */
+.circle {
+  position: relative; /* 선(앞 형제 · absolute) 위에 그려진다 — DOM 순서로 위, z-index 없이 */
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+}
+
+.filled {
+  border: 1px solid var(--color-border);
+}
+
+.filled img {
+  mix-blend-mode: multiply;
+}
+
+.empty {
+  border: 1.6px dashed var(--color-border-strong);
+  color: var(--color-neutral-400);
+  font-size: var(--text-label);
+  font-weight: 800;
+}
+
+.icon {
+  display: grid;
+}
+
+.name {
+  width: 100%;
+  padding: 0 2px;
+  min-height: 30px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  text-align: center;
+  font-size: var(--text-meta);
+  line-height: 15px;
+  font-weight: 600;
+  color: var(--color-text-strong);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* 시안 #a3a3a3 은 #f6f6f8 위 대비 2.2 → 글자 대비 기준(4.5) 맞춰 text-muted(#6b6b6b, 4.93 — 2026-12-09 회색 조정과 같은 기준) */
+.nameEmpty {
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+/* 칸 사이 선: 원 오른쪽 끝 → 다음 원 왼쪽 끝. 고른 칸끼리 1.5px 실선, 그 밖 1.5px 점선. 화살표 · 보라 없음 */
+.link {
+  position: absolute;
+  top: 16.5px;
+  left: calc(50% + 20px);
+  right: calc(-50% + 20px);
+  border-top: 1.5px dashed var(--color-border-strong);
+}
+
+.linkDone {
+  border-top-style: solid;
+}
+
+/* 선 그리기(규칙 E): 앞 칸에서 왼쪽 → 오른쪽 240ms */
+.linkDraw {
+  transform-origin: 0 50%;
+  animation: linkDraw var(--duration-stamp) var(--ease-out-soft) both;
+}
+
+@keyframes linkDraw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* 아이콘 톡(규칙 E): 0 → 1.18 → 1, 240ms 튕김 */
+.pop {
+  animation: iconPop var(--duration-stamp) var(--ease-bounce) both;
+}
+
+@keyframes iconPop {
+  0% {
+    transform: scale(0);
+  }
+  60% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* 해제하면 뒤 칸이 한 칸씩 당겨짐(규칙 E): 오른쪽 한 칸 자리에서 240ms 감속 */
+.pull {
+  animation: pull var(--duration-stamp) var(--ease-out-soft) both;
+}
+
+@keyframes pull {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+/*
+ * summary — 저장할 코스 줄 (시안 15 save-sheet-or.html `.crs4`): 위 10 · 안쪽 14 6 12 · 모서리 12 · 칸 수 = 장소 수
+ * 32px 원 · 아이콘 22 · 이름 12/15 500 #737373(→ text-muted) · 칸 사이 실선 · 번호 · 빈 칸 없음
+ * 1곳은 한 줄(아이콘 + 이름 13px) · 5곳은 이름 11px
+ * 열릴 때(모션 규칙 E · H 저장 시트): 아이콘 하나씩 톡(70ms 간격, 240ms 튕김) · 다음 칸 아이콘과 함께 선 그리기(240ms)
+ */
+.summary {
+  padding: 14px 6px 12px;
+  border-radius: var(--radius-card);
+}
+
+.summary .circle {
+  width: 32px;
+  height: 32px;
+}
+
+.summary .link {
+  top: 15.5px;
+  left: calc(50% + 18px);
+  right: calc(-50% + 18px);
+  border-top-style: solid;
+  transform-origin: 0 50%;
+  animation: linkDraw var(--duration-stamp) var(--ease-out-soft) both;
+  animation-delay: calc(var(--delay-cascade) * (var(--slot-index) + 1));
+}
+
+.summary .icon {
+  animation: iconPop var(--duration-stamp) var(--ease-bounce) both;
+  animation-delay: calc(var(--delay-cascade) * var(--slot-index));
+}
+
+.summary .name {
+  min-height: 0;
+  padding: 0 4px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.dense .name {
+  padding: 0 2px;
+  font-size: var(--text-caption);
+}
+
+.single .content {
+  flex-direction: row;
+  justify-content: center;
+  gap: 8px;
+}
+
+.single .name {
+  display: block;
+  width: auto;
+  max-width: 80%;
+  font-size: var(--text-label);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.hint {
+  margin-top: 8px;
+  text-align: center;
+  font-size: var(--text-meta);
+  color: var(--color-text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .linkDraw,
+  .pop,
+  .pull,
+  .summary .link,
+  .summary .icon {
+    animation: none;
+  }
+}
