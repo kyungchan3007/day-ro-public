@@ -1,14 +1,13 @@
 {
   "name": "dayro-frontend-monorepo",
   "private": true,
-  "packageManager": "user@example.invalid",
+  "packageManager": "npm@10.9.3",
   "workspaces": [
     "apps/*",
     "packages/*",
     "tooling/*"
   ],
   "scripts": {
-    "prepare": "node tooling/git-hooks/src/install.mjs",
     "dev": "npm run dev -w dayro-frontend",
     "build": "turbo run build",
     "lint": "turbo run lint",
@@ -16,13 +15,9 @@
     "test:unit": "turbo run test:unit",
     "cf:build": "npm run cf:build -w dayro-frontend",
     "cf:deploy": "npm run cf:deploy -w dayro-frontend",
-    "cf:smoke": "npm run cf:smoke -w dayro-frontend",
-    "onto:check": "npm run onto:check -w dayro-frontend",
     "check:ui": "npm run test:unit -w @dayro/ui-guard",
     "check:boundaries": "npm run check:boundaries -w @dayro/ui-guard",
-    "check:dead": "knip",
-    "changeset": "changeset",
-    "version-packages": "changeset version && npm install --package-lock-only --ignore-scripts"
+    "check:dead": "knip"
   },
   "devDependencies": {
     "@changesets/changelog-github": "1.0.1",

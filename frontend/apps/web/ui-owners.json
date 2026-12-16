@@ -97,7 +97,7 @@
   "sharedExemptions": [
     {
       "path": "shared/api",
-      "reason": "BFF · 백엔드 호출 인프라 단일 위치(.agents/guides/bff.md) — 도메인 이름 경로와 app 라우트 전용 헬퍼도 여기 둔다"
+      "reason": "BFF · 백엔드 호출 인프라 단일 위치 — 도메인 이름 경로와 app 라우트 전용 헬퍼도 여기 둔다"
     },
     {
       "path": "shared/config",

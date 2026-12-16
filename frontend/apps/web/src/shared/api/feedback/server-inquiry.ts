@@ -43,7 +43,7 @@ export async function createBackendInquiry(
 
 /**
  * 문의 BFF 요청 처리: 입력 검증(400) → 백엔드 전달 → 응답 계약 검증.
- * 입력 검증과 백엔드 호출을 분리해, 백엔드 응답 계약 불일치를 입력 오류로 내보내지 않는다(.agents/guides/bff.md).
+ * 입력 검증과 백엔드 호출을 분리해, 백엔드 응답 계약 불일치를 입력 오류로 내보내지 않는다.
  */
 export async function submitInquiryFromRequest(request: NextRequest) {
   const parsed = inquiryCreateRequestSchema.safeParse(await request.json().catch(() => null));

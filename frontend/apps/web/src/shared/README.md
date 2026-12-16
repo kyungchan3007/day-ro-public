@@ -1,6 +1,6 @@
 # Shared
 
-둘 이상의 소비 단위에서 실제로 재사용되는, 도메인 용어가 없는 공용 코드를 둔다 — 규칙 원본 `.agents/guides/ui-layers.md`.
+둘 이상의 소비 단위에서 실제로 재사용되는, 도메인 용어가 없는 공용 코드를 둔다.
 
 ## 허용 대상
 - 공용 UI primitive
@@ -22,5 +22,5 @@
 - 슬라이스에서 shared 를 import 할 때는 상대경로가 아니라 `@/shared/…` 를 쓴다.
 - shared 코드는 작고 안정적인 public API를 가진다.
 - BFF endpoint는 `src/shared/api/endpoints.ts`에서 관리한다.
-- 한 슬라이스만 쓰는 요청 함수는 그 feature 의 `api`에 둔다(2곳 이상이 쓰면 공통 위치로 — `.agents/guides/ui-layers.md`).
+- 한 슬라이스만 쓰는 요청 함수는 그 feature 의 `api`에 둔다(2곳 이상이 쓰면 공통 위치로).
 - 디자인 토큰 · 공용 UI 규칙은 `src/shared/ui/README.md` 를 따른다.

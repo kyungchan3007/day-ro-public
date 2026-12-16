@@ -1,24 +1,17 @@
 {
   "$schema": "https://example.invalid",
   "ignore": [
-    ".agents/**",
-    ".claude/**",
-    "tooling/ui-guard/fixtures/**",
     "**/open-next.config.ts"
   ],
   "ignoreExportsUsedInFile": true,
   "workspaces": {
     ".": {
-      "entry": [
-        "scripts/ci/**/*.mjs"
-      ],
       "ignoreDependencies": [
         "lint-staged"
       ]
     },
     "apps/web": {
       "entry": [
-        "src/e2e/support/mock-backend-server.mjs",
         "scripts/**/*.mjs",
         "public/sw.js",
         "src/shared/styles/*.module.css"
@@ -27,14 +20,8 @@
         "lighthouse",
         "sharp",
         "source-map-explorer"
-      ],
-      "playwright": {
-        "config": [
-          "playwright.config.ts"
-        ]
-      }
+      ]
     },
-    "apps/admin": {},
     "packages/ui": {
       "ignoreDependencies": [
         "@storybook/nextjs-vite",
@@ -42,7 +29,6 @@
       ]
     },
     "tooling/ui-guard": {},
-    "tooling/git-hooks": {},
     "tooling/eslint-plugin": {}
   }
 }

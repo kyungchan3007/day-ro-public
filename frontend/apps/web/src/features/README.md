@@ -69,7 +69,7 @@ feature-name/
 ## 규칙
 - 슬라이스 내부 구현은 외부에서 직접 import하지 않는다.
 - 외부 공개 API는 `index.ts`에 모은다.
-- 다른 슬라이스 2곳 이상에서 쓰이는 UI · API · 함수 · 상수는 슬라이스에 두지 않고 공통 위치(entities · groups · shared · packages) 하나로 올린다 — 규칙 원본 `.agents/guides/ui-layers.md` 2 · 3절(2곳 규칙, 2026-11-18).
+- 다른 슬라이스 2곳 이상에서 쓰이는 UI · API · 함수 · 상수는 슬라이스에 두지 않고 공통 위치(entities · groups · shared · packages) 하나로 올린다.
 - 같은 층의 다른 feature 를 import 하지 않는다(공통 개념은 entities(비 UI) · groups(표현)로).
 - 커스텀 훅은 `hooks`에 둔다.
 - React hook이 아닌 비즈니스 규칙은 `model`에 둔다.

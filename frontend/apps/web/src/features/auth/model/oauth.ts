@@ -98,7 +98,7 @@ export function buildKakaoAuthorizeUrl({
     state,
   });
 
-  return `https://example.invalid)}`;
+  return `https://kauth.kakao.com/oauth/authorize?${searchParams.toString()}`;
 }
 
 export function getLoginErrorMessage(error?: string | null) {

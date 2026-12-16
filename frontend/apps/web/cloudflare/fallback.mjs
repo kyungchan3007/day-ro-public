@@ -1,5 +1,5 @@
 /**
- * 점검 페이지 (SDD: .agents/intent/sdd/2026-12-16-worker-fallback-page.md). 두 경우에 보낸다.
+ * 점검 페이지. 두 경우에 보낸다.
  * - 자동: Next(OpenNext) Worker 가 시작 · 요청 처리 중 예외를 내면 Cloudflare 오류 화면(1101) 대신
  * - 수동: Cloudflare 대시보드 런타임 변수 MAINTENANCE_MODE=on 이면 모든 요청에(지우면 원래대로)
  * 외부 자산 없이 혼자 그려진다(틀인 offline.html 이 로고를 data URI 로 담고 있음).
