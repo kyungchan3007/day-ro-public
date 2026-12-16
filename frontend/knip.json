@@ -5,7 +5,11 @@
   ],
   "ignoreExportsUsedInFile": true,
   "workspaces": {
-    ".": {},
+    ".": {
+      "ignoreDependencies": [
+        "lint-staged"
+      ]
+    },
     "apps/web": {
       "entry": [
         "scripts/**/*.mjs",
