@@ -207,7 +207,6 @@ frontend/apps/web            서비스 앱 (Next.js, BFF)
   src/groups                 라우트 묶음 공통 UI, 묶음 토큰
   src/entities               도메인 모델
   src/shared                 앱 공통 UI, API 계약, 유틸리티
-frontend/apps/admin          GA4 운영 대시보드 (배포 준비 중)
 frontend/packages/ui         범용 UI, 디자인 토큰 (@dayro/ui)
 frontend/tooling/ui-guard    UI 경계, 토큰 소유권 검사
 ```
