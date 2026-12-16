@@ -9,22 +9,13 @@
     "cf:build": "opennextjs-cloudflare build",
     "cf:deploy": "opennextjs-cloudflare deploy",
     "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "cf:smoke": "node scripts/check-worker-runtime.mjs",
     "cf:typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test:unit": "vitest run",
-    "test:e2e": "node scripts/run-e2e-impact.mjs affected",
-    "test:e2e:affected": "node scripts/run-e2e-impact.mjs affected",
-    "test:e2e:remaining": "node scripts/run-e2e-impact.mjs remaining",
-    "test:e2e:ci": "node scripts/run-e2e-impact.mjs ci",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "chromatic": "chromatic",
-    "perf:measure": "node scripts/perf/measure.mjs",
-    "perf:shots": "node scripts/perf/shots.mjs",
-    "perf:bundle": "node scripts/perf/bundle.mjs",
-    "onto:check": "vitest run invariants. ontology-index"
+    "chromatic": "chromatic"
   },
   "dependencies": {
     "@dayro/ui": "*",

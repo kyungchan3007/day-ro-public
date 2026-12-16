@@ -19,7 +19,7 @@ export function getKakaoMapAppKey(): string {
 
 /** 카카오 지도 SDK 로더 주소. `autoload=false` 라 로드 뒤 `kakao.maps.load` 로 초기화한다. */
 export function buildKakaoMapSdkSrc(appKey: string): string {
-  return `https://example.invalid}&autoload=false`;
+  return `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${appKey}&autoload=false`;
 }
 
 /** 지도에 찍을 수 있는 지점인지(위도 · 경도가 유한한 숫자). */

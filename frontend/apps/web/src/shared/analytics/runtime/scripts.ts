@@ -28,7 +28,7 @@ function injectScript(id: string, src: string): void {
 export function loadVendorScripts(ready: EnqueueResult): void {
   const { gaId, metaId } = getAnalyticsConfig();
   if (gaId && ready.ga) {
-    injectScript("dayro-ga", `https://example.invalid)}`);
+    injectScript("dayro-ga", `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`);
   }
   if (metaId && ready.meta && !isMetaBlockedUrl(window.location.href)) {
     injectScript("dayro-meta", "https://example.invalid");

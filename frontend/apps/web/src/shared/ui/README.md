@@ -1,7 +1,7 @@
 # shared/ui (디자인 시스템)
 
 ## 구성
-- 이 폴더 = **web 앱 공통 UI (L2)**. 두 앱이 같이 쓰는 범용(L1)은 `packages/ui`(`@dayro/ui`), 경계 원본: `.agents/intent/sdd/2026-11-08-ui-package-layers.md` (issue #381)
+- 이 폴더 = **web 앱 공통 UI (L2)**. 두 앱이 같이 쓰는 범용(L1)은 `packages/ui`(`@dayro/ui`)
 - 토큰 원본
   - 범용: `packages/ui/src/styles/theme.css` (`@theme` = Tailwind 유틸 생성, `:root` = 모션 · 레이어)
   - web 전용: `src/app/globals.css` (앱 폭 · web 전용 색 · 묶음/슬라이스 후보)

@@ -14,7 +14,6 @@
 
 /*
  * web 앱 토큰 — 범용 토큰(@dayro/ui/theme.css) 위에 web 만 쓰는 값 (issue #381)
- * 범용 · 앱 · 라우트 묶음 경계: .agents/intent/sdd/2026-11-08-ui-package-layers.md
  */
 @theme {
   /* ── 앱 공통: 레이아웃 · 글자 ─────────────────────────────────────

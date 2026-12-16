@@ -68,7 +68,7 @@ function buildWebFallbackUrl(
   const waypointSlot =
     waypoints.length > 0 ? waypoints.map(encode).join(":") : EMPTY_WEB_SLOT;
   const segments = [encode(start), encode(dest), waypointSlot, ROUTE_MODE];
-  return `https://example.invalid"/")}`;
+  return `https://map.naver.com/p/directions/${segments.join("/")}`;
 }
 
 /**

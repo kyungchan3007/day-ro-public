@@ -21,4 +21,3 @@
 ## 빌드
 - 빌드 없음(JIT 패키지). 앱 `next.config.ts` 의 `transpilePackages: ["@dayro/ui"]` 와 `globals.css` 의 `@source` 로 소비한다.
 
-규칙 원본: `.agents/guides/ui-layers.md` (근거 SDD: `.agents/intent/sdd/2026-11-08-ui-package-layers.md`, `2026-11-18-shared-ownership.md`)
